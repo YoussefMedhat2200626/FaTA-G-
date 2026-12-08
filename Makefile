@@ -7,27 +7,15 @@ TARGET    := fata-g
 SRC_DIR   := src
 BUILD_DIR := build
 
-LIB_SRCS := \
-	$(SRC_DIR)/cli.cpp \
-	$(SRC_DIR)/circuit.cpp \
-	$(SRC_DIR)/parser.cpp
-
-MAIN_SRC := $(SRC_DIR)/main.cpp
-LIB_OBJS := $(patsubst $(SRC_DIR)/%.cpp,$(BUILD_DIR)/%.o,$(LIB_SRCS))
-MAIN_OBJ := $(BUILD_DIR)/main.o
-
+SRC_FILES := $(wildcard $(SRC_DIR)/*.cpp $(SRC_DIR)/*/*.cpp)
+MAIN_SRC  := $(SRC_DIR)/main.cpp
+LIB_SRCS  := $(filter-out $(MAIN_SRC),$(SRC_FILES))
 .PHONY: all asan test test-asan clean
 
 all: $(TARGET)
 
-$(BUILD_DIR):
-	mkdir -p $(BUILD_DIR)
-
-$(BUILD_DIR)/%.o: $(SRC_DIR)/%.cpp | $(BUILD_DIR)
-	$(CXX) $(CXXFLAGS) -c $< -o $@
-
-$(TARGET): $(LIB_OBJS) $(MAIN_OBJ)
-	$(CXX) $(CXXFLAGS) $^ -o $@
+$(TARGET): $(SRC_FILES)
+	$(CXX) $(CXXFLAGS) $(SRC_FILES) -o $(TARGET)
 
 asan:
 	$(CXX) $(ASAN_FLAGS) $(LIB_SRCS) $(MAIN_SRC) -o $(TARGET)-asan
