@@ -6,6 +6,7 @@ Standalone combinational netlist parser, `E01`–`E10` diagnostics, circuit grap
 
 ```bash
 make          # build ./fata-g
-make test     # run all 35 parser tests (ASan + UBSan)
+make test     # run all 35 parser tests
+make test-asan # run tests with ASan + UBSan (requires sanitizer runtimes)
 ./fata-g benchmarks/iscas85/c17.bench
 ```
