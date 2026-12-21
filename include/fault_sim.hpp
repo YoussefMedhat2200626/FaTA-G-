@@ -21,6 +21,7 @@ namespace fatag
         int num; // Number of faults in list
         bool is_collapsed;
         collapseType type; // NONE if not collapsed
+        std::vector<std::string> faults;
     };
 
     struct Pattern
