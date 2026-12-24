@@ -297,6 +297,30 @@ QString htmlEscape(const QString& s) {
     return s.toHtmlEscaped();
 }
 
+// Custom QComboBox that renders a crisp anti-aliased chevron indicator
+// (avoids Qt6 Fusion QSS hiding the native drop-down arrow when styled).
+class ChevronComboBox : public QComboBox {
+public:
+    using QComboBox::QComboBox;
+
+protected:
+    void paintEvent(QPaintEvent* e) override {
+        QComboBox::paintEvent(e);
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing, true);
+        const QColor col = (underMouse() || hasFocus()) ? QColor(QStringLiteral("#38bdf8"))
+                                                        : QColor(QStringLiteral("#94a3b8"));
+        p.setPen(QPen(col, 1.8, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        const qreal cx = width() - 13.0;
+        const qreal cy = height() * 0.5;
+        QPolygonF chev;
+        chev << QPointF(cx - 4.0, cy - 2.0)
+             << QPointF(cx,       cy + 2.5)
+             << QPointF(cx + 4.0, cy - 2.0);
+        p.drawPolyline(chev);
+    }
+};
+
 } // namespace
 
 MainWindow::MainWindow(const QString& initialBenchPath, QWidget* parent)
@@ -389,7 +413,7 @@ void MainWindow::setupUi() {
 
     auto* benchLbl = new QLabel(QStringLiteral("Benchmark"), topBar);
     benchLbl->setObjectName(QStringLiteral("mutedLabel"));
-    benchmarkCombo_ = new QComboBox(topBar);
+    benchmarkCombo_ = new ChevronComboBox(topBar);
     benchmarkCombo_->setMinimumWidth(115);
 
     auto* uploadBtn = new QPushButton(QStringLiteral("Upload .bench"), topBar);
@@ -506,19 +530,19 @@ void MainWindow::setupUi() {
     grid->setHorizontalSpacing(8);
     grid->setVerticalSpacing(7);
 
-    modeCombo_ = new QComboBox(cfgBody);
+    modeCombo_ = new ChevronComboBox(cfgBody);
     modeCombo_->addItem(QStringLiteral("atpg (PODEM)"), QStringLiteral("atpg"));
     modeCombo_->addItem(QStringLiteral("faultsim"), QStringLiteral("faultsim"));
 
-    faultSimCombo_ = new QComboBox(cfgBody);
+    faultSimCombo_ = new ChevronComboBox(cfgBody);
     faultSimCombo_->addItem(QStringLiteral("PPSFP (Parallel-Pattern)"), QStringLiteral("ppsfp"));
     faultSimCombo_->addItem(QStringLiteral("PFSP (Parallel-Fault)"), QStringLiteral("pfsp"));
 
-    collapseCombo_ = new QComboBox(cfgBody);
+    collapseCombo_ = new ChevronComboBox(cfgBody);
     collapseCombo_->addItem(QStringLiteral("equiv"), QStringLiteral("equiv"));
     collapseCombo_->addItem(QStringLiteral("none"), QStringLiteral("none"));
 
-    fillCombo_ = new QComboBox(cfgBody);
+    fillCombo_ = new ChevronComboBox(cfgBody);
     fillCombo_->addItem(QStringLiteral("random"), QStringLiteral("random"));
     fillCombo_->addItem(QStringLiteral("zero"), QStringLiteral("zero"));
 
@@ -773,11 +797,11 @@ void MainWindow::setupUi() {
     faultSearch_ = new QLineEdit(faultsTab);
     faultSearch_->setPlaceholderText(QStringLiteral("Filter by fault ID, line name, vector..."));
     faultSearch_->setMinimumWidth(260);
-    faultStatusCombo_ = new QComboBox(faultsTab);
+    faultStatusCombo_ = new ChevronComboBox(faultsTab);
     faultStatusCombo_->addItems({QStringLiteral("All Statuses"), QStringLiteral("DETECTED"),
                                  QStringLiteral("UNDETECTABLE"), QStringLiteral("ABORTED"),
                                  QStringLiteral("UNDETECTED")});
-    faultTypeCombo_ = new QComboBox(faultsTab);
+    faultTypeCombo_ = new ChevronComboBox(faultsTab);
     faultTypeCombo_->addItems({QStringLiteral("SA0 & SA1"), QStringLiteral("SA0 only"),
                                QStringLiteral("SA1 only")});
     auto* fHint = new QLabel(QStringLiteral("Click any row to highlight the fault site & sensitized path in the schematic."), faultsTab);
@@ -1065,9 +1089,21 @@ void MainWindow::applyDarkTheme() {
         QComboBox:focus, QLineEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus {
             border-color: #38bdf8;
         }
+        QComboBox {
+            padding-right: 26px;
+        }
         QComboBox::drop-down {
+            subcontrol-origin: padding;
+            subcontrol-position: top right;
+            width: 24px;
             border: none;
-            width: 18px;
+            background: transparent;
+        }
+        QComboBox::down-arrow {
+            image: none;
+            border: none;
+            width: 0px;
+            height: 0px;
         }
         QComboBox QAbstractItemView {
             background-color: #0f172a;
