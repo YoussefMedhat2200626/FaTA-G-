@@ -19,6 +19,20 @@ pinned: false
 
 ---
 
+## Screenshots
+
+![Native Qt 6 Workbench showing c17.bench with live D/D̄ fault propagation overlay](docs/screenshots/qt6-c17-overlay.png)
+*Native Qt 6 Desktop Workbench — `c17.bench` after PODEM ATPG (100.00% FC/TC/AE) with fault `F001 (1 SA0)` highlighting the sensitized path `1(D) → 10(D) → 22(D)` to PO `22`.*
+
+| Qt 6 Desktop — `c432.bench` (160 Gates, 17 Levels) | Live WebAssembly GUI (GitHub Pages, Zero Backend) |
+|---|---|
+| ![Qt 6 Workbench running c432.bench with detection table](docs/screenshots/qt6-c432-workbench.png) | ![Emscripten WebAssembly GUI running live on GitHub Pages](docs/screenshots/web-wasm-gui.png) |
+
+![Qt 6 Multi-Error Parser Diagnostics Banner](docs/screenshots/qt6-multi-error-diagnostics.png)
+*Multi-error parser diagnostics banner (`E01`, `E03`, `E10`, `E05`) with red gutter markers — CLI still emits strictly the first authoritative error per §5.3.*
+
+---
+
 ## Downloads (Release `v1.0.0`)
 
 Pre-built binaries and packages are attached to [Release `v1.0.0`](https://github.com/YoussefMedhat2200626/FaTA-G-/releases/tag/v1.0.0) with checksums in `SHA256SUMS.txt`:
@@ -137,6 +151,8 @@ Get-Content .\c17.txt
 
 ## Architecture (FR10)
 
+![FaTA-G end-to-end modular C++20 architecture](docs/screenshots/architecture.png)
+
 | Module | Files | Responsibility |
 |---|---|---|
 | CLI | `include/cli.hpp`, `src/cli.cpp` | Argument parsing (`--fsim`, `--no-drop`, etc.), defaults, validation |
@@ -186,6 +202,13 @@ Verified **bit-for-bit identical** across Linux x86_64 and Windows x86_64, and b
 | `c6288` | 32 | 32 | 2416 | 6288 | 12576 | 7744 | 7710 | 34 | 0 | 99.56 | 100.00 | 100.00 | 47→38 | 0.06 |
 | `c7552` | 207 | 108 | 3512 | 7552 | 15104 | 7550 | 7413 | 77 | 60 | 98.19 | 99.20 | 99.21 | 353→228 | 1.94 |
 | **Total** | **916** | **549** | **13,274** | **30,456** | **60,912** | **32,518** | **32,003** | **407** | **108** | **98.42** | **99.66** | **99.67** | **1,581→1,075 (-32%)** | **2.69** |
+
+![Cumulative fault coverage vs. compacted test pattern index](docs/screenshots/coverage-curves.png)
+*Cumulative fault coverage (%) vs. compacted test pattern index for `c432`, `c499`, `c880`, `c1908`, and `c2670`.*
+
+| Random-Only (2,048 vecs) vs. PODEM ATPG (AE%) | Wall-Clock Runtime — PPSFP vs. PFSP |
+|---|---|
+| ![Random-only vs. PODEM ATPG effectiveness chart](docs/screenshots/random-vs-podem.png) | ![PPSFP vs. PFSP wall-clock runtime chart](docs/screenshots/ppsfp-vs-pfsp-runtime.png) |
 
 ---
 
