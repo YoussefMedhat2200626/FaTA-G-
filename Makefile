@@ -23,7 +23,7 @@ asan:
 test: $(TARGET)
 	$(CXX) $(CXXFLAGS) $(LIB_SRCS) tests/test_m1.cpp -o $(BUILD_DIR)/test_m1
 	./$(BUILD_DIR)/test_m1
-	$(CXX) $(CXXFLAGS) $(LIB_OBJS) tests/test_fault_sim_pfs.cpp -o $(BUILD_DIR)/test_fault_sim_pfs
+	$(CXX) $(CXXFLAGS) $(LIB_SRCS) tests/test_fault_sim_pfs.cpp -o $(BUILD_DIR)/test_fault_sim_pfs
 	./$(BUILD_DIR)/test_fault_sim_pfs
 	
 test-asan: $(TARGET)
