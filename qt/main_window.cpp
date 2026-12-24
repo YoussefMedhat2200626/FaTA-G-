@@ -309,9 +309,9 @@ protected:
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing, true);
         const QColor col = (underMouse() || hasFocus()) ? QColor(QStringLiteral("#38bdf8"))
-                                                        : QColor(QStringLiteral("#94a3b8"));
-        p.setPen(QPen(col, 1.8, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-        const qreal cx = width() - 13.0;
+                                                        : QColor(QStringLiteral("#e2e8f0"));
+        p.setPen(QPen(col, 2.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        const qreal cx = width() - 12.0;
         const qreal cy = height() * 0.5;
         QPolygonF chev;
         chev << QPointF(cx - 4.0, cy - 2.0)
