@@ -1,0 +1,84 @@
+name: Deploy FaTA-G WebAssembly GUI to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Emscripten SDK
+        uses: mymindstorm/setup-emsdk@v14
+
+      - name: Compile C++20 FaTA-G Engine to WebAssembly (PPSFP + PFSP + PODEM)
+        run: |
+          mkdir -p site/benchmarks/iscas85 site/vectors
+          em++ -std=c++20 -O2 -Iinclude \
+            src/cli.cpp \
+            src/circuit.cpp \
+            src/parser.cpp \
+            src/simulator.cpp \
+            src/fault.cpp \
+            src/fault_sim.cpp \
+            src/fault_sim_pfs.cpp \
+            src/atpg.cpp \
+            src/reporter.cpp \
+            src/wasm_bridge.cpp \
+            -lembind \
+            -sMODULARIZE=1 \
+            -sEXPORT_NAME=createFatagModule \
+            -sALLOW_MEMORY_GROWTH=1 \
+            -sENVIRONMENT=web \
+            -sNO_EXIT_RUNTIME=1 \
+            -o site/fata-g.js
+
+          python3 - <<'PY'
+          import base64
+          with open("site/fata-g.wasm", "rb") as f:
+              b64 = base64.b64encode(f.read()).decode("ascii")
+          with open("site/fata-g-wasm-b64.js", "w") as out:
+              out.write("window.FATAG_WASM_B64 = [\n")
+              for i in range(0, len(b64), 120):
+                  out.write(f'"{b64[i:i+120]}",\n')
+              out.write('].join("");\n')
+          PY
+
+      - name: Assemble static site
+        run: |
+          touch site/.nojekyll
+          cp gui/index.html gui/app.js gui/style.css site/
+          cp benchmarks/iscas85/*.bench site/benchmarks/iscas85/
+          cp vectors/*.vec site/vectors/
+          for f in FaTA-G_*Animation.html FaTA-G_DAlg_vs_PODEM.html FaTA-G_c499_Schematic.html; do
+            [ -f "$f" ] && cp "$f" site/
+          done
+          ls -lh site/
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
