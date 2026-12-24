@@ -150,14 +150,14 @@ FaultSet build_fault_set(const Circuit& ckt, CollapseMode collapse_mode) {
         Fault f0;
         f0.id = fid(line.id, 0);
         f0.line_id = line.id;
-        f0.stuck_val = SA0;
+        f0.stuck_val = 0;
         f0.rep_id = f0.id;
         fs.uncollapsed.push_back(f0);
 
         Fault f1;
         f1.id = fid(line.id, 1);
         f1.line_id = line.id;
-        f1.stuck_val = SA1;
+        f1.stuck_val = 1;
         f1.rep_id = f1.id;
         fs.uncollapsed.push_back(f1);
     }
@@ -227,7 +227,7 @@ FaultSet build_fault_set(const Circuit& ckt, CollapseMode collapse_mode) {
         fs.uncollapsed[i].rep_id = r;
         if (r == static_cast<int>(i)) {
             fs.collapsed_ids.push_back(static_cast<int>(i));
-            if (fs.uncollapsed[i].stuck_val == SA0) {
+            if (fs.uncollapsed[i].stuck_val == 0) {
                 fs.collapsed_sa0++;
             } else {
                 fs.collapsed_sa1++;

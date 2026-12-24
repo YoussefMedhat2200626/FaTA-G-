@@ -1,0 +1,8 @@
+# c17.vec — FaTA-G ATPG test vectors for c17.bench
+# Primary inputs: 5 | Vectors: 6 | Fault coverage: 100.0%
+10011
+10111
+11100
+01011
+11110
+00100

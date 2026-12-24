@@ -135,6 +135,18 @@ CliParseResult parse_cli(int argc, char** argv) {
                 res.error_message = "Invalid --fill value: " + sv + " (expected random or zero)";
                 return res;
             }
+        } else if (arg == "--fsim") {
+            const char* v = require_value(arg);
+            if (!v) return res;
+            std::string sv(v);
+            if (sv == "ppsfp") {
+                opt.fault_sim = FaultSimEngine::PPSFP;
+            } else if (sv == "pfsp" || sv == "pfs") {
+                opt.fault_sim = FaultSimEngine::PFSP;
+            } else {
+                res.error_message = "Invalid --fsim value: " + sv + " (expected ppsfp or pfsp)";
+                return res;
+            }
         } else if (arg == "--seed") {
             const char* v = require_value(arg);
             if (!v) return res;
@@ -158,6 +170,12 @@ CliParseResult parse_cli(int argc, char** argv) {
             }
         } else if (arg == "--no-drop") {
             opt.no_drop = true;
+        } else if (arg == "--graph-json") {
+            const char* v = require_value(arg);
+            if (!v) return res;
+            opt.graph_json_path = v;
+        } else if (arg == "--parse-only") {
+            opt.parse_only = true;
         } else if (!arg.empty() && arg[0] == '-') {
             res.error_message = "Unknown option: " + arg;
             return res;

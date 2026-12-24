@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D-Algorithm vs. PODEM — Interactive HTML Comparison (FaTA-G)</title>
+  <style>
+    :root { --bg:#070c17; --card:#0f172a; --border:#1e293b; --fg:#e2e8f0; --muted:#94a3b8; --primary:#38bdf8; --pfg:#082f49; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:14px; line-height:1.5; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.92em; background:rgba(148,163,184,0.12); padding:1px 5px; border-radius:4px; }
+    .wrap { max-width:1180px; margin:0 auto; padding:20px; display:flex; flex-direction:column; gap:14px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    .row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .grp { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    h1 { margin:0; font-size:20px; }
+    .sub { margin:4px 0 0; font-size:12.5px; color:var(--muted); }
+    .tag { background:var(--primary); color:var(--pfg); font-weight:700; font-size:12px; padding:2px 10px; border-radius:999px; }
+    button, select { font-family:inherit; font-size:12.5px; font-weight:600; border-radius:8px; padding:7px 12px; border:1px solid var(--border); background:var(--bg); color:var(--fg); cursor:pointer; }
+    button:hover:not(:disabled) { border-color:var(--primary); }
+    button:disabled { opacity:0.4; cursor:default; }
+    .btn-primary { background:var(--primary); color:var(--pfg); border-color:var(--primary); }
+    .dots { display:flex; gap:6px; margin-top:10px; }
+    .dot { height:7px; flex:1; border-radius:999px; border:none; padding:0; background:var(--border); cursor:pointer; }
+    .dot.done { background:rgba(56,189,248,0.45); }
+    .dot.active { background:var(--primary); }
+    .split { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:920px) { .split { grid-template-columns:1fr; } }
+    .head2 { display:flex; justify-content:space-between; align-items:center; gap:8px; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:10px; flex-wrap:wrap; }
+    .svgbox { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:6px; overflow-x:auto; }
+    svg { width:100%; height:auto; min-width:390px; display:block; user-select:none; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0; }
+    .stat { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:12px; }
+    .stat-k { color:var(--muted); font-size:11.5px; }
+    .stat-v { font-family:ui-monospace,monospace; font-weight:700; margin-top:2px; }
+    .narr { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:11px; font-size:12.5px; min-height:76px; }
+    .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--muted); }
+    .legend span { display:inline-flex; align-items:center; gap:6px; }
+    .sw { width:11px; height:11px; border-radius:3px; display:inline-block; }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; min-width:600px; }
+    th, td { padding:9px 10px; text-align:left; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-weight:700; }
+    @keyframes dashFwd { to { stroke-dashoffset:-24; } }
+    @keyframes dashBwd { to { stroke-dashoffset:24; } }
+    .anim-fwd { stroke-dasharray:7 5; animation:dashFwd 0.7s linear infinite; }
+    .anim-bwd { stroke-dasharray:7 5; animation:dashBwd 0.7s linear infinite; }
+    .wire { fill:none; stroke-linecap:round; stroke-linejoin:round; transition:stroke 0.25s; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card row">
+      <div>
+        <div class="grp"><span class="tag">FaTA-G · ATPG Comparison</span><h1>D-Algorithm vs. PODEM — Live Side-by-Side</h1></div>
+        <p class="sub">Compare Roth's <strong>D-Algorithm</strong> (internal assignments + <code>D-frontier</code> + <code>J-frontier</code>) against Goel's <strong>PODEM</strong> (PI-only decisions, used in FaTA-G).</p>
+      </div>
+      <div class="grp">
+        <button data-sc="reconv" class="sc-btn">1. Reconvergent Fanout</button>
+        <button data-sc="xor" class="sc-btn">2. XOR Chain (PODEM Wins)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="grp">
+          <button id="btnReset">⏮ Reset</button>
+          <button id="btnPrev">◀ Prev</button>
+          <button id="btnPlay" class="btn-primary">▶ Play Both</button>
+          <button id="btnNext">Next ▶</button>
+        </div>
+        <div class="grp">
+          <label style="font-size:12px;color:var(--muted)">Speed
+            <select id="speedSel">
+              <option value="2800">0.75× Slow</option>
+              <option value="1900" selected>1× Normal</option>
+              <option value="1100">1.75× Fast</option>
+            </select>
+          </label>
+          <span id="stepCounter" style="font-family:ui-monospace,monospace;font-size:12.5px;font-weight:700;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg)">Step 1 / 6</span>
+        </div>
+      </div>
+      <div id="stepDots" class="dots"></div>
+    </div>
+
+    <div class="split">
+      <div class="card">
+        <div class="head2">
+          <div class="grp"><span style="background:#7c3aed;color:#fff;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:700">D-ALGORITHM (1966)</span><span id="dPhase" style="font-family:ui-monospace,monospace;font-size:12px;font-weight:700;color:var(--muted)">INIT</span></div>
+          <span style="font-size:12px;color:var(--muted)">Assigns <strong>internal lines</strong></span>
+        </div>
+        <div class="svgbox"><svg id="svgD" viewBox="0 0 520 235"></svg></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-k">D-Frontier</div><div id="dDF" class="stat-v">[]</div></div>
+          <div class="stat" style="border-color:#a855f7"><div class="stat-k" style="color:#a855f7;font-weight:700">J-Frontier</div><div id="dJF" class="stat-v">[]</div></div>
+          <div class="stat"><div class="stat-k">Decisions</div><div id="dDec" class="stat-v">0</div></div>
+        </div>
+        <div id="dNarr" class="narr"></div>
+      </div>
+
+      <div class="card">
+        <div class="head2">
+          <div class="grp"><span style="background:#0284c7;color:#fff;padding:3px 9px;border-radius:6px;font-size:12px;font-weight:700">PODEM (1981 · FaTA-G)</span><span id="pPhase" style="font-family:ui-monospace,monospace;font-size:12px;font-weight:700;color:var(--muted)">INIT</span></div>
+          <span style="font-size:12px;color:var(--muted)">Assigns <strong>PIs only</strong></span>
+        </div>
+        <div class="svgbox"><svg id="svgP" viewBox="0 0 520 235"></svg></div>
+        <div class="stats">
+          <div class="stat"><div class="stat-k">D-Frontier</div><div id="pDF" class="stat-v">[]</div></div>
+          <div class="stat"><div class="stat-k">J-Frontier</div><div id="pJF" class="stat-v" style="color:var(--muted)">None (0)</div></div>
+          <div class="stat"><div class="stat-k">PI Decisions</div><div id="pDec" class="stat-v">0</div></div>
+        </div>
+        <div id="pNarr" class="narr"></div>
+      </div>
+    </div>
+
+    <div class="card row" style="padding:10px 16px">
+      <div class="legend">
+        <span><i class="sw" style="background:#38bdf8"></i> <code>0</code></span>
+        <span><i class="sw" style="background:#10b981"></i> <code>1</code></span>
+        <span><i class="sw" style="background:#64748b"></i> <code>X</code></span>
+        <span><i class="sw" style="background:#f97316"></i> <code>D / D̄</code></span>
+        <span><i class="sw" style="background:#a855f7"></i> J-Frontier / Backtrace</span>
+        <span><i class="sw" style="background:#ef4444"></i> Fault / Conflict</span>
+      </div>
+      <span style="font-family:ui-monospace,monospace;font-size:12px;color:var(--muted)">FaTA-G Engine: <code>src/atpg.cpp</code></span>
+    </div>
+
+    <div class="card" style="overflow-x:auto">
+      <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:8px">Head-to-Head Technical Comparison</div>
+      <table>
+        <thead>
+          <tr><th>Property</th><th style="color:#c084fc">D-Algorithm (Roth, 1966)</th><th style="color:#38bdf8">PODEM (Goel, 1981 · Used in FaTA-G)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Decision Points</strong></td><td>Any <strong>internal gate</strong> (assigns internal nets directly via cubes)</td><td><strong>Primary Inputs (PIs) ONLY</strong> via <code>backtrace()</code></td></tr>
+          <tr><td><strong>Frontiers</strong></td><td><strong>Both</strong> <code>D-frontier</code> &amp; <code>J-frontier</code> (unjustified internal lines)</td><td><strong>Only <code>D-frontier</code></strong> — zero J-frontier!</td></tr>
+          <tr><td><strong>Implication</strong></td><td>Forward &amp; backward consistency checks after every internal assignment</td><td>Plain <strong>forward simulation</strong> after each PI assignment</td></tr>
+          <tr><td><strong>Worst-Case Space</strong></td><td>Up to <code>2^(N_gates)</code></td><td>At most <code>2^(N_PI)</code></td></tr>
+          <tr><td><strong>XOR / ECAT (<code>c499</code>, <code>c1355</code>, <code>c6288</code>)</strong></td><td style="color:#f87171;font-weight:600">Exponential J-frontier blowup (2 choices per XOR gate)</td><td style="color:#34d399;font-weight:600">Fast — 100.00% TC on <code>c499</code>, <code>c1355</code>, <code>c6288</code> in &lt;0.25s</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const VS = {
+      "0": { s:"#38bdf8", f:"#0ea5e9", t:"#fff" },
+      "1": { s:"#10b981", f:"#059669", t:"#fff" },
+      "X": { s:"#64748b", f:"#475569", t:"#f8fafc" },
+      "D": { s:"#f97316", f:"#ea580c", t:"#fff" },
+      "D̄": { s:"#f97316", f:"#ea580c", t:"#fff" },
+    };
+    const DATA = {
+      reconv: {
+        nodes: {
+          A:{k:"PI",x:24,y:72,lbl:"A"}, B:{k:"PI",x:24,y:168,lbl:"B"},
+          n1:{k:"NOT",x:165,y:72,lbl:"n1"}, n2:{k:"OR",x:165,y:158,lbl:"n2"},
+          Z:{k:"AND",x:325,y:116,lbl:"Z"}, POZ:{k:"PO",x:446,y:116,lbl:"Z"},
+        },
+        wires: [
+          {id:"A->n1",net:"A",d:"M 74 72 L 165 72"},
+          {id:"A->n2",net:"A",d:"M 74 72 L 118 72 L 118 148 L 165 148"},
+          {id:"B->n2",net:"B",d:"M 74 168 L 165 168"},
+          {id:"n1->Z",net:"n1",d:"M 222 72 L 278 72 L 278 106 L 325 106"},
+          {id:"n2->Z",net:"n2",d:"M 222 158 L 278 158 L 278 126 L 325 126",fault:"SA0",fx:252,fy:158},
+          {id:"Z->PO",net:"Z",d:"M 380 116 L 446 116"},
+        ],
+        steps: [
+          {
+            d:{phase:"INIT",df:"[]",jf:"[]",dec:"0",vals:{A:"X",B:"X",n1:"X",n2:"X",Z:"X"},fwd:[],bwd:[],jNodes:[],conf:[],narr:"All nets start at <strong>X</strong>. D-Algorithm will inject a <strong>Primitive D-Cube of Fault (PDCF)</strong> directly onto internal line <code>n2</code>."},
+            p:{phase:"INIT",df:"[]",dec:"0 (0 bt)",vals:{A:"X",B:"X",n1:"X",n2:"X",Z:"X"},fwd:[],bwd:[],jNodes:[],conf:[],narr:"All nets start at <strong>X</strong>. PODEM cannot assign internal lines directly — it always backtraces to a Primary Input (<code>A</code> or <code>B</code>)."}
+          },
+          {
+            d:{phase:"PDCF INJECT",df:"[Z]",jf:"[n2]",dec:"1 (internal)",vals:{A:"X",B:"X",n1:"X",n2:"D",Z:"X"},fwd:["n2->Z"],bwd:[],jNodes:["n2"],conf:[],narr:"<strong>Direct internal assignment:</strong> D-Alg sets <code>n2 = D</code> directly! Because <code>A, B</code> are still <code>X</code>, <code>n2</code> goes into the <strong>J-frontier</strong> (unjustified!)."},
+            p:{phase:"BACKTRACE",df:"[]",dec:"1 (PI A=1)",vals:{A:"X",B:"X",n1:"X",n2:"X",Z:"X"},fwd:[],bwd:["A->n2"],jNodes:[],conf:[],narr:"<strong>Objective (n2, 1):</strong> PODEM backtraces through <code>OR(A, B)</code>. Both PIs tie at <code>CC1=1</code>, so it picks first input <strong>PI A = 1</strong>."}
+          },
+          {
+            d:{phase:"D-DRIVE",df:"[] (at PO!)",jf:"[n1, n2]",dec:"2 (internal)",vals:{A:"X",B:"X",n1:"1",n2:"D",Z:"D"},fwd:["n1->Z","n2->Z","Z->PO"],bwd:[],jNodes:["n1","n2"],conf:[],narr:"<strong>D-Drive at Z:</strong> D-Alg sets internal side input <code>n1 = 1</code> directly! <code>Z = D</code> reaches PO, <em>but</em> <strong>two gates</strong> sit unjustified in <code>J-frontier = [n1, n2]</code>."},
+            p:{phase:"CONFLICT!",df:"[] (DEAD!)",dec:"1 (CONFLICT)",vals:{A:"1",B:"X",n1:"0",n2:"D",Z:"0"},fwd:["A->n1","A->n2","n1->Z","n2->Z","Z->PO"],bwd:[],jNodes:[],conf:["Z"],narr:"<strong>Forward imply A = 1:</strong> <code>n2 = D</code>, but <code>n1 = 0</code> forces <code>Z = 0</code>! D-frontier dies → PODEM triggers <strong>Backtrack</strong>."}
+          },
+          {
+            d:{phase:"JUSTIFY n1",df:"[]",jf:"[n2]",dec:"2 (impl A=0)",vals:{A:"0",B:"X",n1:"1",n2:"D",Z:"D"},fwd:[],bwd:["A->n1"],jNodes:["n2"],conf:[],narr:"<strong>Line Justification #1:</strong> Pop <code>n1 = 1</code> from J-frontier. Backward implication through <code>NOT</code> forces <code>A = 0</code>. Still must justify <code>n2</code>!"},
+            p:{phase:"BACKTRACK",df:"[]",dec:"1 (1 bt · A=0)",vals:{A:"0",B:"X",n1:"1",n2:"X",Z:"X"},fwd:["A->n1","n1->Z"],bwd:[],jNodes:[],conf:[],narr:"<strong>Unwind & Flip:</strong> PODEM erases <code>A = 1</code>, increments <code>backtracks = 1</code>, and flips <strong>PI A = 0</strong>. Forward sim sets <code>n1 = 1</code> automatically!"}
+          },
+          {
+            d:{phase:"JUSTIFY n2",df:"[]",jf:"[] (empty!)",dec:"3 (impl B=1)",vals:{A:"0",B:"1",n1:"1",n2:"D",Z:"D"},fwd:[],bwd:["B->n2"],jNodes:[],conf:[],narr:"<strong>Line Justification #2:</strong> Pop <code>n2 = 1</code> from J-frontier. With <code>A = 0</code>, <code>OR(0, B) = 1</code> forces <code>B = 1</code>. <strong>J-frontier is now empty!</strong>"},
+            p:{phase:"BACKTRACE",df:"[]",dec:"2 (PI B=1)",vals:{A:"0",B:"X",n1:"1",n2:"X",Z:"X"},fwd:[],bwd:["B->n2"],jNodes:[],conf:[],narr:"<strong>Objective (n2, 1):</strong> Only unknown input on <code>OR(0, B)</code> is <code>B</code> → backtrace returns <strong>PI B = 1</strong>."}
+          },
+          {
+            d:{phase:"DETECTED ✓",df:"[]",jf:"[]",dec:"3 · Done",vals:{A:"0",B:"1",n1:"1",n2:"D",Z:"D"},fwd:["n2->Z","Z->PO"],bwd:[],jNodes:[],conf:[],narr:"<strong>SUCCESS (A=0, B=1):</strong> Worked on this tiny circuit, but switch to <strong>Scenario 2 (XOR Chain)</strong> to see why D-Alg blows up on real circuits!"},
+            p:{phase:"DETECTED ✓",df:"[] (at PO!)",dec:"2 PIs · 1 bt",vals:{A:"0",B:"1",n1:"1",n2:"D",Z:"D"},fwd:["B->n2","n2->Z","Z->PO"],bwd:[],jNodes:[],conf:[],narr:"<strong>SUCCESS (A=0, B=1):</strong> Forward sim drives <code>n2 = D → Z = D</code> at PO with zero J-frontier! (And FaTA-G's dominators solve it in <strong>0 backtracks</strong>.)"}
+          }
+        ]
+      },
+      xor: {
+        nodes: {
+          A:{k:"PI",x:16,y:52,lbl:"A"}, B:{k:"PI",x:16,y:114,lbl:"B"}, C:{k:"PI",x:16,y:168,lbl:"C"}, D:{k:"PI",x:16,y:210,lbl:"D"},
+          n1:{k:"XOR",x:138,y:80,lbl:"n1"}, n2:{k:"XOR",x:256,y:120,lbl:"n2"}, Z:{k:"XOR",x:374,y:158,lbl:"Z"}, POZ:{k:"PO",x:458,y:158,lbl:"Z"},
+        },
+        wires: [
+          {id:"A->n1",net:"A",d:"M 66 52 L 105 52 L 105 70 L 138 70"},
+          {id:"B->n1",net:"B",d:"M 66 114 L 105 114 L 105 90 L 138 90"},
+          {id:"n1->n2",net:"n1",d:"M 196 80 L 226 80 L 226 110 L 256 110",fault:"SA0",fx:215,fy:80},
+          {id:"C->n2",net:"C",d:"M 66 168 L 226 168 L 226 130 L 256 130"},
+          {id:"n2->Z",net:"n2",d:"M 314 120 L 344 120 L 344 148 L 374 148"},
+          {id:"D->Z",net:"D",d:"M 66 210 L 344 210 L 344 168 L 374 168"},
+          {id:"Z->PO",net:"Z",d:"M 432 158 L 458 158"},
+        ],
+        steps: [
+          {
+            d:{phase:"INIT",df:"[]",jf:"[]",dec:"0",vals:{A:"X",B:"X",C:"X",D:"X",n1:"X",n2:"X",Z:"X"},fwd:[],bwd:[],jNodes:[],conf:[],narr:"XOR parity tree (like <code>c499</code> / <code>c1355</code>), fault <strong>n1 SA0</strong>. Every XOR gate has <strong>2 valid input cubes</strong> for every output value."},
+            p:{phase:"INIT",df:"[]",dec:"0 (0 bt)",vals:{A:"X",B:"X",C:"X",D:"X",n1:"X",n2:"X",Z:"X"},fwd:[],bwd:[],jNodes:[],conf:[],narr:"Same XOR parity tree, fault <strong>n1 SA0</strong>. Watch PODEM march straight across PIs with <strong>zero J-frontier</strong>."}
+          },
+          {
+            d:{phase:"PDCF + BRANCH",df:"[n2]",jf:"[n1 (2 ways!)]",dec:"1 (2 choices)",vals:{A:"X",B:"X",C:"X",D:"X",n1:"D",n2:"X",Z:"X"},fwd:["n1->n2"],bwd:[],jNodes:["n1"],conf:[],narr:"D-Alg injects <code>n1 = D</code> directly, opening a <strong>2-way internal J-frontier branch</strong>: <code>(0,1)</code> vs <code>(1,0)</code>."},
+            p:{phase:"PI A=1, B=0",df:"[n2]",dec:"2 PIs (0 bt)",vals:{A:"1",B:"0",C:"X",D:"X",n1:"D",n2:"X",Z:"X"},fwd:["A->n1","B->n1","n1->n2"],bwd:[],jNodes:[],conf:[],narr:"PODEM sets <strong>PI A = 1</strong>, <strong>PI B = 0</strong> → forward sim immediately gives <code>n1 = D</code> (already justified!)."}
+          },
+          {
+            d:{phase:"D-DRIVE n2",df:"[Z]",jf:"[n1, n2-side]",dec:"3 (4 choices!)",vals:{A:"X",B:"X",C:"0",D:"X",n1:"D",n2:"D",Z:"X"},fwd:["n1->n2","C->n2","n2->Z"],bwd:[],jNodes:["n1","n2"],conf:[],narr:"D-Drive at <code>n2</code> picks between 2 propagation cubes while <code>n1</code> stays unjustified — multiplying J-frontier combinations!"},
+            p:{phase:"PI C=0",df:"[Z]",dec:"3 PIs (0 bt)",vals:{A:"1",B:"0",C:"0",D:"X",n1:"D",n2:"D",Z:"X"},fwd:["C->n2","n2->Z"],bwd:[],jNodes:[],conf:[],narr:"PODEM sets <strong>PI C = 0</strong> → forward sim immediately pushes <code>n2 = D</code> to gate <code>Z</code>."}
+          },
+          {
+            d:{phase:"D-DRIVE Z",df:"[]",jf:"[n1 + 2^k cubes]",dec:"5 (8+ cubes!)",vals:{A:"X",B:"X",C:"0",D:"0",n1:"D",n2:"D",Z:"D"},fwd:["n2->Z","D->Z","Z->PO"],bwd:[],jNodes:["n1","n2","Z"],conf:[],narr:"On a 32-bit XOR tree like <code>c499</code>, D-Alg explores up to <strong>2³² internal cube conflicts</strong> before detecting a redundant fault!"},
+            p:{phase:"PI D=0 → PO!",df:"[] (at PO!)",dec:"4 PIs · 0 bt",vals:{A:"1",B:"0",C:"0",D:"0",n1:"D",n2:"D",Z:"D"},fwd:["D->Z","Z->PO"],bwd:[],jNodes:[],conf:[],narr:"PODEM sets <strong>PI D = 0</strong> → <code>Z = D</code> reaches <strong>PO Z</strong>! Vector <strong>1000</strong> found in <strong>4 PI moves &amp; 0 backtracks</strong>."}
+          },
+          {
+            d:{phase:"JUSTIFY n1",df:"[]",jf:"[] (finally)",dec:"6+ cubes",vals:{A:"1",B:"0",C:"0",D:"0",n1:"D",n2:"D",Z:"D"},fwd:["n1->n2","n2->Z","Z->PO"],bwd:["A->n1","B->n1"],jNodes:[],conf:[],narr:"D-Alg finally justifies <code>n1 = (1, 0)</code> after tracking exponential J-frontier choices — why modern EDA tools prefer <strong>PODEM</strong>."},
+            p:{phase:"DONE (WINNER)",df:"[]",dec:"4 PIs · 0 bt",vals:{A:"1",B:"0",C:"0",D:"0",n1:"D",n2:"D",Z:"D"},fwd:["A->n1","B->n1","n1->n2","n2->Z","Z->PO"],bwd:[],jNodes:[],conf:[],narr:"<strong>PODEM wins:</strong> Every PI decision is immediately forward-simulated — zero J-frontier and <strong>0.65s</strong> across all 11 ISCAS'85 circuits!"}
+          }
+        ]
+      }
+    };
+
+    let curSc = "reconv", curStep = 0, timer = null;
+    const $ = (id) => document.getElementById(id);
+    function svgEl(tag, attrs = {}, text = null) {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+    function drawCircuit(svg, cfg, st) {
+      svg.innerHTML = "";
+      const gW = svgEl("g"), gN = svgEl("g");
+      cfg.wires.forEach((w) => {
+        const v = st.vals[w.net] || "X", vs = VS[v] || VS.X, isD = v === "D" || v === "D̄";
+        gW.appendChild(svgEl("path", { d:w.d, class:"wire", stroke:w.fault?"#ef4444":vs.s, "stroke-width":(isD||w.fault)?3:2 }));
+        if (st.bwd.includes(w.id)) gW.appendChild(svgEl("path", { d:w.d, class:"wire anim-bwd", stroke:"#a855f7", "stroke-width":3.8 }));
+        else if (st.fwd.includes(w.id)) gW.appendChild(svgEl("path", { d:w.d, class:"wire anim-fwd", stroke:isD?"#fb923c":(st.conf.length?"#ef4444":"#34d399"), "stroke-width":3.8 }));
+        if (w.fault) {
+          gW.appendChild(svgEl("rect", { x:w.fx-17, y:w.fy-20, width:34, height:16, rx:4, fill:"#ef4444" }));
+          gW.appendChild(svgEl("text", { x:w.fx, y:w.fy-8.5, "text-anchor":"middle", "font-size":12, "font-weight":800, fill:"#fff", "font-family":"ui-monospace,monospace" }, w.fault));
+        }
+      });
+      Object.entries(cfg.nodes).forEach(([k, nd]) => {
+        const nk = nd.k === "PO" ? nd.lbl : k, v = st.vals[nk] || "X", vs = VS[v] || VS.X;
+        const isJ = st.jNodes.includes(k), isC = st.conf.includes(k);
+        const stroke = isC ? "#ef4444" : isJ ? "#a855f7" : vs.s, sw = (isC||isJ) ? 3 : 2;
+        if (nd.k === "PI" || nd.k === "PO") {
+          gN.appendChild(svgEl("polygon", { points:`${nd.x},${nd.y-13} ${nd.x+38},${nd.y-13} ${nd.x+50},${nd.y} ${nd.x+38},${nd.y+13} ${nd.x},${nd.y+13}`, fill:nd.k==="PI"?"#0f2942":"#112b26", stroke, "stroke-width":sw }));
+          gN.appendChild(svgEl("text", { x:nd.x+21, y:nd.y+4, "text-anchor":"middle", "font-size":12, "font-weight":700, fill:"#e2e8f0", "font-family":"ui-monospace,monospace" }, nd.lbl));
+        } else {
+          const x = nd.x, y = nd.y, fill = isC ? "rgba(239,68,68,0.2)" : isJ ? "rgba(168,85,247,0.2)" : "#17233a";
+          if (nd.k === "AND") gN.appendChild(svgEl("path", { d:`M ${x} ${y-18} L ${x+26} ${y-18} A 18 18 0 0 1 ${x+26} ${y+18} L ${x} ${y+18} Z`, fill, stroke, "stroke-width":sw }));
+          else if (nd.k === "OR" || nd.k === "XOR") {
+            if (nd.k === "XOR") gN.appendChild(svgEl("path", { d:`M ${x-6} ${y-18} Q ${x+5} ${y} ${x-6} ${y+18}`, fill:"none", stroke, "stroke-width":sw }));
+            gN.appendChild(svgEl("path", { d:`M ${x} ${y-18} Q ${x+11} ${y} ${x} ${y+18} L ${x+22} ${y+18} Q ${x+46} ${y+16} ${x+56} ${y} Q ${x+46} ${y-16} ${x+22} ${y-18} Z`, fill, stroke, "stroke-width":sw }));
+          } else if (nd.k === "NOT") {
+            gN.appendChild(svgEl("polygon", { points:`${x},${y-16} ${x+44},${y} ${x},${y+16}`, fill, stroke, "stroke-width":sw }));
+            gN.appendChild(svgEl("circle", { cx:x+50, cy:y, r:5, fill, stroke, "stroke-width":sw }));
+          }
+          gN.appendChild(svgEl("text", { x:x+(nd.k==="NOT"?16:24), y:y+4, "text-anchor":"middle", "font-size":12, "font-weight":700, fill:"#cbd5e1", "font-family":"ui-monospace,monospace" }, nd.k));
+          gN.appendChild(svgEl("text", { x:x+24, y:y-23, "text-anchor":"middle", "font-size":12, "font-weight":700, fill:isJ?"#c084fc":"#94a3b8", "font-family":"ui-monospace,monospace" }, isJ?`${nd.lbl} [J]`:nd.lbl));
+        }
+        const px = nd.k==="PI" ? nd.x+44 : nd.k==="PO" ? nd.x+25 : nd.x+56, py = nd.k==="PO" ? nd.y-22 : nd.y-14;
+        gN.appendChild(svgEl("rect", { x:px-12, y:py-9, width:24, height:18, rx:9, fill:vs.f, stroke:"#070c17", "stroke-width":1.5 }));
+        gN.appendChild(svgEl("text", { x:px, y:py+3.5, "text-anchor":"middle", "font-size":12, "font-weight":800, fill:vs.t, "font-family":"ui-monospace,monospace" }, v));
+      });
+      svg.appendChild(gW); svg.appendChild(gN);
+    }
+    function render() {
+      const cfg = DATA[curSc], st = cfg.steps[curStep];
+      document.querySelectorAll(".sc-btn").forEach((b) => { b.className = "sc-btn" + (b.dataset.sc === curSc ? " btn-primary" : ""); });
+      $("stepCounter").textContent = `Step ${curStep + 1} / ${cfg.steps.length}`;
+      $("stepDots").innerHTML = "";
+      cfg.steps.forEach((_, i) => {
+        const d = document.createElement("button");
+        d.className = "dot" + (i === curStep ? " active" : i < curStep ? " done" : "");
+        d.addEventListener("click", () => { stop(); curStep = i; render(); });
+        $("stepDots").appendChild(d);
+      });
+      $("dPhase").textContent = st.d.phase; $("dDF").textContent = st.d.df; $("dJF").textContent = st.d.jf; $("dDec").textContent = st.d.dec; $("dNarr").innerHTML = st.d.narr;
+      drawCircuit($("svgD"), cfg, st.d);
+      $("pPhase").textContent = st.p.phase; $("pDF").textContent = st.p.df; $("pDec").textContent = st.p.dec; $("pNarr").innerHTML = st.p.narr;
+      drawCircuit($("svgP"), cfg, st.p);
+      $("btnPrev").disabled = curStep === 0; $("btnNext").disabled = curStep === cfg.steps.length - 1;
+    }
+    function stop() { if (timer) { clearInterval(timer); timer = null; } $("btnPlay").textContent = "▶ Play Both"; }
+    function toggle() {
+      if (timer) { stop(); return; }
+      if (curStep >= DATA[curSc].steps.length - 1) curStep = 0;
+      $("btnPlay").textContent = "⏸ Pause"; render();
+      timer = setInterval(() => { if (curStep < DATA[curSc].steps.length - 1) { curStep++; render(); } else stop(); }, Number($("speedSel").value));
+    }
+    document.querySelectorAll(".sc-btn").forEach((b) => b.addEventListener("click", () => { stop(); curSc = b.dataset.sc; curStep = 0; render(); }));
+    $("btnPlay").addEventListener("click", toggle);
+    $("btnPrev").addEventListener("click", () => { stop(); if (curStep > 0) { curStep--; render(); } });
+    $("btnNext").addEventListener("click", () => { stop(); if (curStep < DATA[curSc].steps.length - 1) { curStep++; render(); } });
+    $("btnReset").addEventListener("click", () => { stop(); curStep = 0; render(); });
+    $("speedSel").addEventListener("change", () => { if (timer) { stop(); toggle(); } });
+    render();
+  </script>
+</body>
+</html>

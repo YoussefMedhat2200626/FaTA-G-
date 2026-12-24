@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISCAS'85 c499.bench — Animated Circuit &amp; Fault Wave (FaTA-G)</title>
+  <style>
+  :root { --background:#070c17; --card:#0f172a; --border:#1e293b; --foreground:#e2e8f0; --muted-foreground:#94a3b8; --primary:#38bdf8; --primary-foreground:#082f49; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--background); color:var(--foreground); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:14px; }
+  code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; background:rgba(148,163,184,0.14); padding:1px 4px; border-radius:4px; }
+  .max-w-7xl { max-width:1320px; margin:0 auto; padding:16px; display:flex; flex-direction:column; gap:12px; }
+  .bg-\[var\(--card\)\] { background:var(--card); }
+  .bg-\[var\(--background\)\] { background:var(--background); }
+  .bg-\[var\(--primary\)\] { background:var(--primary); }
+  .text-\[var\(--primary-foreground\)\] { color:var(--primary-foreground); }
+  .text-\[var\(--foreground\)\] { color:var(--foreground); }
+  .text-\[var\(--muted-foreground\)\] { color:var(--muted-foreground); }
+  .text-\[\#a855f7\] { color:#c084fc; }
+  .text-\[\#f97316\] { color:#fb923c; }
+  .border { border:1px solid var(--border); }
+  .border-\[var\(--primary\)\] { border-color:var(--primary); }
+  .rounded-xl { border-radius:12px; } .rounded-lg { border-radius:8px; } .rounded { border-radius:6px; } .rounded-full { border-radius:999px; } .rounded-sm { border-radius:3px; }
+  .p-4 { padding:14px 16px; } .p-3 { padding:10px 14px; } .p-3\.5 { padding:14px; } .p-2 { padding:8px; } .p-2\.5 { padding:10px; }
+  .px-4 { padding-left:14px; padding-right:14px; } .px-3 { padding-left:12px; padding-right:12px; } .px-2\.5 { padding-left:10px; padding-right:10px; } .px-2 { padding-left:8px; padding-right:8px; } .px-1 { padding-left:4px; padding-right:4px; }
+  .py-1\.5 { padding-top:6px; padding-bottom:6px; } .py-1 { padding-top:4px; padding-bottom:4px; } .py-0\.5 { padding-top:2px; padding-bottom:2px; }
+  .mt-1 { margin-top:4px; } .ml-1 { margin-left:4px; }
+  .flex { display:flex; } .flex-1 { flex:1; } .flex-col { flex-direction:column; } .flex-wrap { flex-wrap:wrap; } .items-center { align-items:center; } .justify-between { justify-content:space-between; }
+  .gap-3 { gap:12px; } .gap-2\.5 { gap:10px; } .gap-2 { gap:8px; } .gap-1\.5 { gap:6px; } .gap-1 { gap:4px; } .gap-x-4 { column-gap:16px; } .gap-y-1 { row-gap:4px; }
+  .grid { display:grid; grid-template-columns:3fr 1fr; gap:12px; }
+  @media (max-width:960px) { .grid { grid-template-columns:1fr; } }
+  .text-lg, .sm\:text-xl { font-size:19px; margin:0; } .text-xs { font-size:12px; } .text-\[11px\] { font-size:11px; }
+  .font-bold { font-weight:700; } .font-semibold { font-weight:600; } .font-mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  .uppercase { text-transform:uppercase; } .tracking-wider { letter-spacing:0.06em; }
+  .relative { position:relative; } .absolute { position:absolute; } .bottom-2 { bottom:8px; } .right-2\.5 { right:10px; } .pointer-events-none { pointer-events:none; }
+  .w-full { width:100%; } .h-full { height:100%; } .h-\[510px\] { height:550px; } .w-28 { width:120px; } .w-3 { width:12px; } .h-3 { height:12px; } .inline-block { display:inline-block; } .block { display:block; } .overflow-hidden { overflow:hidden; }
+  .space-y-3 > * + * { margin-top:12px; } .space-y-2\.5 > * + * { margin-top:10px; } .space-y-2 > * + * { margin-top:8px; } .space-y-1\.5 > * + * { margin-top:6px; } .space-y-1 > * + * { margin-top:4px; }
+  ul { padding-left:16px; margin:0; } h2 { margin:0; } p { margin:0; }
+  button, select, input { color:var(--foreground); font-family:inherit; outline:none; }
+  button { cursor:pointer; }
+</style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-7xl mx-auto p-3 sm:p-5 space-y-3">
+
+    <!-- Header -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-[var(--primary)] text-[var(--primary-foreground)]">ISCAS'85 · c499.bench</span>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">Animated c499 Circuit &amp; D/D̄ Fault Propagation Wave</h1>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          Real <strong>c499.bench</strong> solved by FaTA-G: <strong>41 PIs</strong> · <strong>32 POs</strong> · <strong>202 Gates</strong> (104 XOR, 56 AND, 40 NOT, 2 OR) · <strong>11 Kahn Levels</strong> · <strong>100.00% Test Coverage</strong>.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs">
+        <button id="btnModeAll" class="mode-btn px-3 py-1.5 rounded-lg font-semibold border cursor-pointer">Full Circuit (202)</button>
+        <button id="btnModeXor" class="mode-btn px-3 py-1.5 rounded-lg font-semibold border cursor-pointer">Highlight 104 XORs</button>
+        <button id="btnModeCone" class="mode-btn px-3 py-1.5 rounded-lg font-semibold border cursor-pointer">Fault Cone Only</button>
+      </div>
+    </div>
+
+    <!-- Animation Playback Bar -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnReset" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-semibold cursor-pointer">⏮ Reset</button>
+          <button id="btnPrevLvl" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-semibold cursor-pointer">◀ Prev</button>
+          <button id="btnPlay" class="px-4 py-1.5 rounded-lg font-bold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">⏸ Pause Wave</button>
+          <button id="btnNextLvl" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] font-semibold cursor-pointer">Next ▶</button>
+          <label class="flex items-center gap-1.5 text-[var(--muted-foreground)] ml-1">
+            Speed
+            <select id="speedSel" class="rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2 py-1 text-xs">
+              <option value="0.55">0.5× Slow</option>
+              <option value="1.0" selected>1× Normal</option>
+              <option value="1.9">2× Fast</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-1.5 text-[var(--muted-foreground)] ml-1 cursor-pointer">
+            <input id="loopChk" type="checkbox" checked class="accent-[var(--primary)]" /> Loop
+          </label>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="flex items-center gap-1.5 text-[var(--muted-foreground)]">
+            Fault
+            <select id="faultSel" class="rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2.5 py-1.5 font-mono text-xs max-w-[255px]"></select>
+          </label>
+          <input id="searchBox" type="text" placeholder="Net (e.g. 354)" class="rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] px-2 py-1.5 font-mono text-xs w-28" />
+          <button id="btnZoomOut" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold cursor-pointer">−</button>
+          <button id="btnFit" class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-semibold cursor-pointer">Fit</button>
+          <button id="btnZoomIn" class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] font-bold cursor-pointer">+</button>
+        </div>
+      </div>
+
+      <!-- Level Progress Strip L0..L12 -->
+      <div class="flex items-center gap-1" id="levelStrip"></div>
+    </div>
+
+    <!-- Main Stage + Inspector -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <div class="lg:col-span-9 bg-[var(--card)] border border-[var(--border)] rounded-xl p-2 flex flex-col gap-2 min-w-0">
+        <!-- Live Stage Banner -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="stageBadge" class="px-2 py-0.5 rounded-full font-mono font-bold text-xs" style="background:#f97316;color:#fff">L0</span>
+            <span id="stageText" class="font-semibold">Initializing signal wave...</span>
+          </div>
+          <span id="waveStats" class="font-mono text-[var(--muted-foreground)] tabular-nums">D/D̄ active: 0</span>
+        </div>
+
+        <div id="canvasWrap" class="relative w-full h-[510px] rounded-lg border border-[var(--border)] overflow-hidden cursor-grab active:cursor-grabbing">
+          <canvas id="cktCanvas" class="w-full h-full block"></canvas>
+          <div class="absolute bottom-2 right-2.5 px-2 py-0.5 rounded text-xs font-mono border border-[var(--border)] bg-[var(--card)] opacity-90 pointer-events-none">
+            <span id="zoomReadout">100%</span> · Drag to pan · Scroll to zoom · Click node
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 px-1 text-xs text-[var(--muted-foreground)]">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:#a855f7"></span> XOR (104)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:#38bdf8"></span> AND (56) / 0-pulse</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:#10b981"></span> NOT (40) / 1-pulse</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:#f59e0b"></span> OR (2)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:#ef4444"></span> Fault Injection Site</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:#f97316"></span> Live D / D̄ Signal Pulse</span>
+        </div>
+      </div>
+
+      <!-- Right Side Inspector -->
+      <div class="lg:col-span-3 flex flex-col gap-3 min-w-0">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5 text-xs">
+          <h2 class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Fault &amp; Node Inspector</h2>
+          <div id="faultInfoBox" class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1 font-mono"></div>
+          <div id="inspectorBody" class="space-y-2 font-mono">
+            <p class="text-[var(--muted-foreground)] font-sans">Click any PI, gate, or PO to inspect its net ID, Kahn level, fanins, fanouts, and simulated good/faulty state.</p>
+          </div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2 text-xs">
+          <h2 class="font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Watch the 4 Stages</h2>
+          <ul class="space-y-1.5 text-[var(--muted-foreground)] leading-snug">
+            <li><strong class="text-[var(--foreground)]">1. L0 (PIs):</strong> Real FaTA-G test vector enters 41 inputs.</li>
+            <li><strong class="text-[#a855f7]">2. L1–L5 (72 XORs):</strong> Fault excites &amp; races through the 8-bit syndrome parity tree.</li>
+            <li><strong class="text-[var(--foreground)]">3. L6–L10 (Decoder):</strong> <code>NOT/AND/OR</code> pinpoints the error mask (red faults here like <code>F464</code> get blocked!).</li>
+            <li><strong class="text-[#f97316]">4. L11 → POs:</strong> Orange <code>D / D̄</code> pulse hits the output XOR — <strong>DETECTED!</strong></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const C499 = {"pi":[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40],"po":[211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,240,241,242],"ml":11,"nets":[[0,"1",-1,0,1,0],[1,"5",-1,0,1,0],[2,"9",-1,0,1,0],[3,"13",-1,0,1,0],[4,"17",-1,0,1,0],[5,"21",-1,0,1,0],[6,"25",-1,0,1,0],[7,"29",-1,0,1,0],[8,"33",-1,0,1,0],[9,"37",-1,0,1,0],[10,"41",-1,0,1,0],[11,"45",-1,0,1,0],[12,"49",-1,0,1,0],[13,"53",-1,0,1,0],[14,"57",-1,0,1,0],[15,"61",-1,0,1,0],[16,"65",-1,0,1,0],[17,"69",-1,0,1,0],[18,"73",-1,0,1,0],[19,"77",-1,0,1,0],[20,"81",-1,0,1,0],[21,"85",-1,0,1,0],[22,"89",-1,0,1,0],[23,"93",-1,0,1,0],[24,"97",-1,0,1,0],[25,"101",-1,0,1,0],[26,"105",-1,0,1,0],[27,"109",-1,0,1,0],[28,"113",-1,0,1,0],[29,"117",-1,0,1,0],[30,"121",-1,0,1,0],[31,"125",-1,0,1,0],[32,"129",-1,0,1,0],[33,"130",-1,0,1,0],[34,"131",-1,0,1,0],[35,"132",-1,0,1,0],[36,"133",-1,0,1,0],[37,"134",-1,0,1,0],[38,"135",-1,0,1,0],[39,"136",-1,0,1,0],[40,"137",-1,0,1,0],[41,"250",0,1,0,0],[42,"251",1,1,0,0],[43,"252",2,1,0,0],[44,"253",3,1,0,0],[45,"254",4,1,0,0],[46,"255",5,1,0,0],[47,"256",6,1,0,0],[48,"257",7,1,0,0],[49,"258",8,1,0,0],[50,"259",9,1,0,0],[51,"260",10,1,0,0],[52,"261",11,1,0,0],[53,"262",12,1,0,0],[54,"263",13,1,0,0],[55,"264",14,1,0,0],[56,"265",15,1,0,0],[57,"266",16,1,0,0],[58,"267",17,1,0,0],[59,"268",18,1,0,0],[60,"269",19,1,0,0],[61,"270",20,1,0,0],[62,"271",21,1,0,0],[63,"272",22,1,0,0],[64,"273",23,1,0,0],[65,"274",24,1,0,0],[66,"275",25,1,0,0],[67,"276",26,1,0,0],[68,"277",27,1,0,0],[69,"278",28,1,0,0],[70,"279",29,1,0,0],[71,"280",30,1,0,0],[72,"281",31,1,0,0],[73,"282",32,1,0,0],[74,"283",33,1,0,0],[75,"284",34,1,0,0],[76,"285",35,1,0,0],[77,"286",36,1,0,0],[78,"287",37,1,0,0],[79,"288",38,1,0,0],[80,"289",39,1,0,0],[81,"290",40,2,0,0],[82,"293",41,2,0,0],[83,"296",42,2,0,0],[84,"299",43,2,0,0],[85,"302",44,2,0,0],[86,"305",45,2,0,0],[87,"308",46,2,0,0],[88,"311",47,2,0,0],[89,"314",48,2,0,0],[90,"315",49,2,0,0],[91,"316",50,2,0,0],[92,"317",51,2,0,0],[93,"318",52,2,0,0],[94,"319",53,2,0,0],[95,"320",54,2,0,0],[96,"321",55,2,0,0],[97,"338",56,3,0,0],[98,"339",57,3,0,0],[99,"340",58,3,0,0],[100,"341",59,3,0,0],[101,"342",60,3,0,0],[102,"343",61,3,0,0],[103,"344",62,3,0,0],[104,"345",63,3,0,0],[105,"346",64,4,0,0],[106,"347",65,4,0,0],[107,"348",66,4,0,0],[108,"349",67,4,0,0],[109,"350",68,4,0,0],[110,"351",69,4,0,0],[111,"352",70,4,0,0],[112,"353",71,4,0,0],[113,"354",72,5,0,0],[114,"367",73,5,0,0],[115,"380",74,5,0,0],[116,"393",75,5,0,0],[117,"406",76,5,0,0],[118,"419",77,5,0,0],[119,"432",78,5,0,0],[120,"445",79,5,0,0],[121,"554",80,6,0,0],[122,"555",81,6,0,0],[123,"556",82,6,0,0],[124,"557",83,6,0,0],[125,"558",84,6,0,0],[126,"559",85,6,0,0],[127,"560",86,6,0,0],[128,"561",87,6,0,0],[129,"562",88,6,0,0],[130,"563",89,6,0,0],[131,"564",90,6,0,0],[132,"565",91,6,0,0],[133,"566",92,6,0,0],[134,"567",93,6,0,0],[135,"568",94,6,0,0],[136,"569",95,6,0,0],[137,"570",96,6,0,0],[138,"571",97,6,0,0],[139,"572",98,6,0,0],[140,"573",99,6,0,0],[141,"574",100,6,0,0],[142,"575",101,6,0,0],[143,"576",102,6,0,0],[144,"577",103,6,0,0],[145,"578",104,6,0,0],[146,"579",105,6,0,0],[147,"580",106,6,0,0],[148,"581",107,6,0,0],[149,"582",108,6,0,0],[150,"583",109,6,0,0],[151,"584",110,6,0,0],[152,"585",111,6,0,0],[153,"586",112,6,0,0],[154,"587",113,6,0,0],[155,"588",114,6,0,0],[156,"589",115,6,0,0],[157,"590",116,6,0,0],[158,"591",117,6,0,0],[159,"592",118,6,0,0],[160,"593",119,6,0,0],[161,"594",120,7,0,0],[162,"595",121,7,0,0],[163,"596",122,7,0,0],[164,"597",123,7,0,0],[165,"598",124,7,0,0],[166,"599",125,7,0,0],[167,"600",126,7,0,0],[168,"601",127,7,0,0],[169,"602",128,8,0,0],[170,"607",129,8,0,0],[171,"620",130,9,0,0],[172,"625",131,9,0,0],[173,"630",132,9,0,0],[174,"635",133,9,0,0],[175,"640",134,9,0,0],[176,"645",135,9,0,0],[177,"650",136,9,0,0],[178,"655",137,9,0,0],[179,"692",138,10,0,0],[180,"693",139,10,0,0],[181,"694",140,10,0,0],[182,"695",141,10,0,0],[183,"696",142,10,0,0],[184,"697",143,10,0,0],[185,"698",144,10,0,0],[186,"699",145,10,0,0],[187,"700",146,10,0,0],[188,"701",147,10,0,0],[189,"702",148,10,0,0],[190,"703",149,10,0,0],[191,"704",150,10,0,0],[192,"705",151,10,0,0],[193,"706",152,10,0,0],[194,"707",153,10,0,0],[195,"708",154,10,0,0],[196,"709",155,10,0,0],[197,"710",156,10,0,0],[198,"711",157,10,0,0],[199,"712",158,10,0,0],[200,"713",159,10,0,0],[201,"714",160,10,0,0],[202,"715",161,10,0,0],[203,"716",162,10,0,0],[204,"717",163,10,0,0],[205,"718",164,10,0,0],[206,"719",165,10,0,0],[207,"720",166,10,0,0],[208,"721",167,10,0,0],[209,"722",168,10,0,0],[210,"723",169,10,0,0],[211,"724",170,11,0,1],[212,"725",171,11,0,1],[213,"726",172,11,0,1],[214,"727",173,11,0,1],[215,"728",174,11,0,1],[216,"729",175,11,0,1],[217,"730",176,11,0,1],[218,"731",177,11,0,1],[219,"732",178,11,0,1],[220,"733",179,11,0,1],[221,"734",180,11,0,1],[222,"735",181,11,0,1],[223,"736",182,11,0,1],[224,"737",183,11,0,1],[225,"738",184,11,0,1],[226,"739",185,11,0,1],[227,"740",186,11,0,1],[228,"741",187,11,0,1],[229,"742",188,11,0,1],[230,"743",189,11,0,1],[231,"744",190,11,0,1],[232,"745",191,11,0,1],[233,"746",192,11,0,1],[234,"747",193,11,0,1],[235,"748",194,11,0,1],[236,"749",195,11,0,1],[237,"750",196,11,0,1],[238,"751",197,11,0,1],[239,"752",198,11,0,1],[240,"753",199,11,0,1],[241,"754",200,11,0,1],[242,"755",201,11,0,1]],"gates":[[0,"XOR",41,1,[0,1]],[1,"XOR",42,1,[2,3]],[2,"XOR",43,1,[4,5]],[3,"XOR",44,1,[6,7]],[4,"XOR",45,1,[8,9]],[5,"XOR",46,1,[10,11]],[6,"XOR",47,1,[12,13]],[7,"XOR",48,1,[14,15]],[8,"XOR",49,1,[16,17]],[9,"XOR",50,1,[18,19]],[10,"XOR",51,1,[20,21]],[11,"XOR",52,1,[22,23]],[12,"XOR",53,1,[24,25]],[13,"XOR",54,1,[26,27]],[14,"XOR",55,1,[28,29]],[15,"XOR",56,1,[30,31]],[16,"AND",57,1,[32,40]],[17,"AND",58,1,[33,40]],[18,"AND",59,1,[34,40]],[19,"AND",60,1,[35,40]],[20,"AND",61,1,[36,40]],[21,"AND",62,1,[37,40]],[22,"AND",63,1,[38,40]],[23,"AND",64,1,[39,40]],[24,"XOR",65,1,[0,4]],[25,"XOR",66,1,[8,12]],[26,"XOR",67,1,[1,5]],[27,"XOR",68,1,[9,13]],[28,"XOR",69,1,[2,6]],[29,"XOR",70,1,[10,14]],[30,"XOR",71,1,[3,7]],[31,"XOR",72,1,[11,15]],[32,"XOR",73,1,[16,20]],[33,"XOR",74,1,[24,28]],[34,"XOR",75,1,[17,21]],[35,"XOR",76,1,[25,29]],[36,"XOR",77,1,[18,22]],[37,"XOR",78,1,[26,30]],[38,"XOR",79,1,[19,23]],[39,"XOR",80,1,[27,31]],[40,"XOR",81,2,[41,42]],[41,"XOR",82,2,[43,44]],[42,"XOR",83,2,[45,46]],[43,"XOR",84,2,[47,48]],[44,"XOR",85,2,[49,50]],[45,"XOR",86,2,[51,52]],[46,"XOR",87,2,[53,54]],[47,"XOR",88,2,[55,56]],[48,"XOR",89,2,[65,66]],[49,"XOR",90,2,[67,68]],[50,"XOR",91,2,[69,70]],[51,"XOR",92,2,[71,72]],[52,"XOR",93,2,[73,74]],[53,"XOR",94,2,[75,76]],[54,"XOR",95,2,[77,78]],[55,"XOR",96,2,[79,80]],[56,"XOR",97,3,[81,82]],[57,"XOR",98,3,[83,84]],[58,"XOR",99,3,[81,83]],[59,"XOR",100,3,[82,84]],[60,"XOR",101,3,[85,86]],[61,"XOR",102,3,[87,88]],[62,"XOR",103,3,[85,87]],[63,"XOR",104,3,[86,88]],[64,"XOR",105,4,[57,101]],[65,"XOR",106,4,[58,102]],[66,"XOR",107,4,[59,103]],[67,"XOR",108,4,[60,104]],[68,"XOR",109,4,[61,97]],[69,"XOR",110,4,[62,98]],[70,"XOR",111,4,[63,99]],[71,"XOR",112,4,[64,100]],[72,"XOR",113,5,[89,105]],[73,"XOR",114,5,[90,106]],[74,"XOR",115,5,[91,107]],[75,"XOR",116,5,[92,108]],[76,"XOR",117,5,[93,109]],[77,"XOR",118,5,[94,110]],[78,"XOR",119,5,[95,111]],[79,"XOR",120,5,[96,112]],[80,"NOT",121,6,[113]],[81,"NOT",122,6,[114]],[82,"NOT",123,6,[115]],[83,"NOT",124,6,[113]],[84,"NOT",125,6,[114]],[85,"NOT",126,6,[116]],[86,"NOT",127,6,[113]],[87,"NOT",128,6,[115]],[88,"NOT",129,6,[116]],[89,"NOT",130,6,[114]],[90,"NOT",131,6,[115]],[91,"NOT",132,6,[116]],[92,"NOT",133,6,[118]],[93,"NOT",134,6,[120]],[94,"NOT",135,6,[118]],[95,"NOT",136,6,[119]],[96,"NOT",137,6,[117]],[97,"NOT",138,6,[120]],[98,"NOT",139,6,[117]],[99,"NOT",140,6,[119]],[100,"NOT",141,6,[117]],[101,"NOT",142,6,[118]],[102,"NOT",143,6,[119]],[103,"NOT",144,6,[117]],[104,"NOT",145,6,[118]],[105,"NOT",146,6,[120]],[106,"NOT",147,6,[117]],[107,"NOT",148,6,[119]],[108,"NOT",149,6,[120]],[109,"NOT",150,6,[118]],[110,"NOT",151,6,[119]],[111,"NOT",152,6,[120]],[112,"NOT",153,6,[114]],[113,"NOT",154,6,[116]],[114,"NOT",155,6,[114]],[115,"NOT",156,6,[115]],[116,"NOT",157,6,[113]],[117,"NOT",158,6,[116]],[118,"NOT",159,6,[113]],[119,"NOT",160,6,[115]],[120,"AND",161,7,[121,122,123,116]],[121,"AND",162,7,[124,125,115,126]],[122,"AND",163,7,[127,114,128,129]],[123,"AND",164,7,[113,130,131,132]],[124,"AND",165,7,[141,142,143,120]],[125,"AND",166,7,[144,145,119,146]],[126,"AND",167,7,[147,118,148,149]],[127,"AND",168,7,[117,150,151,152]],[128,"OR",169,8,[161,162,163,164]],[129,"OR",170,8,[165,166,167,168]],[130,"AND",171,9,[117,133,119,134,169]],[131,"AND",172,9,[117,135,136,120,169]],[132,"AND",173,9,[137,118,119,138,169]],[133,"AND",174,9,[139,118,140,120,169]],[134,"AND",175,9,[113,153,115,154,170]],[135,"AND",176,9,[113,155,156,116,170]],[136,"AND",177,9,[157,114,115,158,170]],[137,"AND",178,9,[159,114,160,116,170]],[138,"AND",179,10,[113,171]],[139,"AND",180,10,[114,171]],[140,"AND",181,10,[115,171]],[141,"AND",182,10,[116,171]],[142,"AND",183,10,[113,172]],[143,"AND",184,10,[114,172]],[144,"AND",185,10,[115,172]],[145,"AND",186,10,[116,172]],[146,"AND",187,10,[113,173]],[147,"AND",188,10,[114,173]],[148,"AND",189,10,[115,173]],[149,"AND",190,10,[116,173]],[150,"AND",191,10,[113,174]],[151,"AND",192,10,[114,174]],[152,"AND",193,10,[115,174]],[153,"AND",194,10,[116,174]],[154,"AND",195,10,[117,175]],[155,"AND",196,10,[118,175]],[156,"AND",197,10,[119,175]],[157,"AND",198,10,[120,175]],[158,"AND",199,10,[117,176]],[159,"AND",200,10,[118,176]],[160,"AND",201,10,[119,176]],[161,"AND",202,10,[120,176]],[162,"AND",203,10,[117,177]],[163,"AND",204,10,[118,177]],[164,"AND",205,10,[119,177]],[165,"AND",206,10,[120,177]],[166,"AND",207,10,[117,178]],[167,"AND",208,10,[118,178]],[168,"AND",209,10,[119,178]],[169,"AND",210,10,[120,178]],[170,"XOR",211,11,[0,179]],[171,"XOR",212,11,[1,180]],[172,"XOR",213,11,[2,181]],[173,"XOR",214,11,[3,182]],[174,"XOR",215,11,[4,183]],[175,"XOR",216,11,[5,184]],[176,"XOR",217,11,[6,185]],[177,"XOR",218,11,[7,186]],[178,"XOR",219,11,[8,187]],[179,"XOR",220,11,[9,188]],[180,"XOR",221,11,[10,189]],[181,"XOR",222,11,[11,190]],[182,"XOR",223,11,[12,191]],[183,"XOR",224,11,[13,192]],[184,"XOR",225,11,[14,193]],[185,"XOR",226,11,[15,194]],[186,"XOR",227,11,[16,195]],[187,"XOR",228,11,[17,196]],[188,"XOR",229,11,[18,197]],[189,"XOR",230,11,[19,198]],[190,"XOR",231,11,[20,199]],[191,"XOR",232,11,[21,200]],[192,"XOR",233,11,[22,201]],[193,"XOR",234,11,[23,202]],[194,"XOR",235,11,[24,203]],[195,"XOR",236,11,[25,204]],[196,"XOR",237,11,[26,205]],[197,"XOR",238,11,[27,206]],[198,"XOR",239,11,[28,207]],[199,"XOR",240,11,[29,208]],[200,"XOR",241,11,[30,209]],[201,"XOR",242,11,[31,210]]],"faults":[["F094","45->281","SA1","DETECTED","v002"],["F156","77->259","SA1","DETECTED","v008"],["F001","1","SA0","DETECTED","v002"],["F187","93->261","SA0","DETECTED","v008"],["F218","109","SA1","DETECTED","v001"],["F280","137->271","SA1","DETECTED","v004"],["F311","264","SA0","DETECTED","v008"],["F342","283","SA1","DETECTED","v002"],["F373","299","SA0","DETECTED","v010"],["F404","314","SA1","DETECTED","v007"],["F435","346","SA0","DETECTED","v007"],["F499","380->564","SA0","DETECTED","v024"],["F532","406","SA1","DETECTED","v002"],["F597","445->579","SA0","DETECTED","v001"],["F464","354->597","SA1","UNDETECTABLE",""],["F484","367->596","SA1","UNDETECTABLE",""],["F502","380->595","SA1","UNDETECTABLE",""],["F520","393->594","SA1","UNDETECTABLE",""],["F544","406->601","SA1","UNDETECTABLE",""],["F564","419->600","SA1","UNDETECTABLE",""],["F582","432->599","SA1","UNDETECTABLE",""],["F600","445->598","SA1","UNDETECTABLE",""]],"vecs":{"v001":"00001111100100111101100100000111010011010","v002":"11101001010000101110001000100101000000111","v003":"00111000010111001100010000010101110010111","v004":"11100001000101000111111011101011111101010","v007":"11110010100001001100011111011100000001001","v008":"00111101100111110010110110010110000110111","v010":"10011110011111011000000000101100001101101","v011":"01001001100101010001111110101110101000101","v024":"00111100101111101010101000110101110101010","v042":"01010000101111101110100101000100111110100"}};
+
+    const netById = new Map(), netByName = new Map(), gateById = new Map(), fanoutsOf = new Map();
+    C499.nets.forEach(([id, name, drv, lvl, isPi, isPo]) => {
+      const obj = { id, name, drv, lvl, isPi: !!isPi, isPo: !!isPo };
+      netById.set(id, obj); netByName.set(name, obj); fanoutsOf.set(id, []);
+    });
+    C499.gates.forEach(([id, type, out, lvl, ins]) => {
+      gateById.set(id, { id, type, out, lvl, ins });
+      ins.forEach((inId, idx) => fanoutsOf.get(inId).push({ gid: id, pin: idx }));
+    });
+
+    const COL_X_GAP = 165, NODE_W = 54, NODE_H = 26, ROW_GAP = 36, PAD_X = 65, PAD_Y = 58;
+    const colNodes = Array.from({ length: 13 }, () => []);
+    C499.pi.forEach((nid) => colNodes[0].push({ key: "N" + nid, kind: "PI", nid, label: netById.get(nid).name }));
+    C499.gates.forEach(([gid, type, out, lvl]) => colNodes[lvl].push({ key: "G" + gid, kind: type, gid, nid: out, label: netById.get(out).name }));
+    C499.po.forEach((nid) => colNodes[12].push({ key: "PO" + nid, kind: "PO", nid, label: netById.get(nid).name }));
+
+    const maxColLen = Math.max(...colNodes.map((c) => c.length));
+    const WORLD_H = PAD_Y * 2 + maxColLen * ROW_GAP;
+    const WORLD_W = PAD_X * 2 + 12 * COL_X_GAP + NODE_W;
+
+    const nodePos = new Map(), poPos = new Map(), allDrawable = [];
+    colNodes.forEach((col, cIdx) => {
+      const startY = (WORLD_H - col.length * ROW_GAP) / 2 + ROW_GAP / 2;
+      const x = PAD_X + cIdx * COL_X_GAP;
+      col.forEach((item, rIdx) => {
+        const entry = { ...item, x, y: startY + rIdx * ROW_GAP, col: cIdx };
+        allDrawable.push(entry);
+        if (item.kind === "PO") poPos.set(item.nid, entry);
+        else nodePos.set(item.nid, entry);
+      });
+    });
+
+    // Precompute wire geometry for fast 60 FPS Bezier particle interpolation
+    const wireGeom = [];
+    C499.gates.forEach(([gid, type, out, lvl, ins]) => {
+      const dst = nodePos.get(out);
+      ins.forEach((inId, pinIdx) => {
+        const src = nodePos.get(inId);
+        const x1 = src.x + NODE_W, y1 = src.y;
+        const x2 = dst.x;
+        const y2 = dst.y - NODE_H * 0.32 + (ins.length > 1 ? (pinIdx / (ins.length - 1)) * NODE_H * 0.64 : NODE_H * 0.32);
+        const mx = x1 + (x2 - x1) * 0.45;
+        wireGeom.push({ gid, gtype: type, inId, out, srcLvl: src.col, dstLvl: lvl, x1, y1, mx, x2, y2, isPo: false });
+      });
+    });
+    C499.po.forEach((nid) => {
+      const src = nodePos.get(nid), dst = poPos.get(nid);
+      const x1 = src.x + NODE_W, y1 = src.y, x2 = dst.x, y2 = dst.y;
+      wireGeom.push({ gid: -1, gtype: "PO", inId: nid, out: nid, srcLvl: 11, dstLvl: 12, x1, y1, mx: (x1 + x2) / 2, x2, y2, isPo: true });
+    });
+
+    const GATE_COLORS = { XOR: "#a855f7", AND: "#38bdf8", NOT: "#10b981", OR: "#f59e0b", PI: "#0ea5e9", PO: "#10b981" };
+    const LEVEL_DESC = [
+      "L0 (41 PIs) — Loading FaTA-G test vector onto Primary Inputs",
+      "L1 (32 XOR + 8 AND) — First parity stage & check-bit enable",
+      "L2 (16 XOR) — Second XOR parity-tree compression",
+      "L3 (8 XOR) — Syndrome pair-combining XOR stage",
+      "L4 (8 XOR) — Combining check bits with data parities",
+      "L5 (8 XOR) — Full 8-bit ECC syndrome computed (nets 354–445)",
+      "L6 (40 NOT) — Inverting syndrome lines for decoder minterms",
+      "L7 (8 AND) — Checking 1-hot syndrome patterns (8 redundant SA1 sites live here!)",
+      "L8 (2 OR) — Grouping upper & lower syndrome halves",
+      "L9 (8 AND) — Decoding exact error byte location",
+      "L10 (32 AND) — Generating 32-bit single-error correction mask",
+      "L11 (32 XOR) — XORing correction mask with raw data bits",
+      "POs (32 Outputs) — Final Primary Outputs observed!"
+    ];
+
+    let viewMode = "all";
+    let selectedNode = null;
+    let simState = null;
+    let cam = { tx: 20, ty: 20, scale: 0.45 };
+    let dragging = false, dragStart = { x: 0, y: 0 }, moved = false;
+
+    // Animation state: waveProgress goes continuously 0.0 -> 13.0
+    let playing = true;
+    let waveProgress = 0.0;
+    let lastTs = 0;
+
+    const canvas = document.getElementById("cktCanvas");
+    const ctx = canvas.getContext("2d");
+    const faultSel = document.getElementById("faultSel");
+
+    // Populate faults dropdown
+    const grpDet = document.createElement("optgroup");
+    grpDet.label = "DETECTED (Animated D/D̄ Paths)";
+    const grpRed = document.createElement("optgroup");
+    grpRed.label = "UNDETECTABLE / REDUNDANT (All 8 in c499)";
+    C499.faults.forEach((f, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = `${f[0]}: ${f[1]} ${f[2]} [${f[3]}${f[4] ? " · " + f[4] : ""}]`;
+      (f[3] === "DETECTED" ? grpDet : grpRed).appendChild(opt);
+    });
+    faultSel.appendChild(grpDet);
+    faultSel.appendChild(grpRed);
+
+    // Build level strip buttons L0..PO
+    const levelStrip = document.getElementById("levelStrip");
+    const stripBtns = [];
+    for (let c = 0; c <= 12; c++) {
+      const b = document.createElement("button");
+      b.className = "flex-1 py-1 rounded text-[11px] font-mono font-bold border border-[var(--border)] transition cursor-pointer";
+      b.textContent = c === 12 ? "PO" : `L${c}`;
+      b.addEventListener("click", () => { waveProgress = c + 0.35; playing = false; updatePlayBtn(); });
+      levelStrip.appendChild(b);
+      stripBtns.push(b);
+    }
+
+    function evalGate(type, ins, vals, faultNetId, faultSinkGid, gid, stuckVal) {
+      const bits = ins.map((nid) => (faultSinkGid === gid && nid === faultNetId) ? stuckVal : vals[nid]);
+      if (type === "NOT") return bits[0] ^ 1;
+      if (type === "AND") return bits.every((b) => b === 1) ? 1 : 0;
+      if (type === "OR")  return bits.some((b) => b === 1) ? 1 : 0;
+      if (type === "XOR") return bits.reduce((a, b) => a ^ b, 0);
+      return 0;
+    }
+
+    function simulateFault(f) {
+      const [fid, lineName, saType, status, vecId] = f;
+      const stuckVal = saType === "SA1" ? 1 : 0;
+      let faultNetId = -1, faultSinkGid = -1;
+      if (lineName.includes("->")) {
+        const [srcN, dstN] = lineName.split("->");
+        faultNetId = netByName.get(srcN).id;
+        faultSinkGid = netByName.get(dstN).drv;
+      } else {
+        faultNetId = netByName.get(lineName).id;
+      }
+
+      const coneNets = new Set([faultNetId]);
+      const q = [faultNetId];
+      if (faultSinkGid >= 0) {
+        const sg = gateById.get(faultSinkGid);
+        coneNets.add(sg.out);
+        q.length = 0; q.push(sg.out);
+      }
+      while (q.length) {
+        const u = q.shift();
+        for (const fo of fanoutsOf.get(u) || []) {
+          const out = gateById.get(fo.gid).out;
+          if (!coneNets.has(out)) { coneNets.add(out); q.push(out); }
+        }
+      }
+
+      const fullCone = new Set(coneNets);
+      const bq = [faultNetId];
+      if (faultSinkGid >= 0) bq.push(...gateById.get(faultSinkGid).ins);
+      while (bq.length) {
+        const u = bq.shift();
+        const drv = netById.get(u).drv;
+        if (drv >= 0) {
+          for (const inn of gateById.get(drv).ins) {
+            if (!fullCone.has(inn)) { fullCone.add(inn); bq.push(inn); }
+          }
+        }
+      }
+
+      const good = new Array(C499.nets.length).fill(0);
+      const faulty = new Array(C499.nets.length).fill(0);
+      const diffNets = new Set();
+      const pat = (vecId && C499.vecs[vecId]) ? C499.vecs[vecId] : C499.vecs["v002"];
+
+      C499.pi.forEach((nid, i) => {
+        const b = pat[i] === "1" ? 1 : 0;
+        good[nid] = b;
+        faulty[nid] = (faultSinkGid < 0 && nid === faultNetId) ? stuckVal : b;
+      });
+      C499.gates.forEach(([gid, type, out, , ins]) => {
+        good[out] = evalGate(type, ins, good, -1, -1, gid, 0);
+        let fv = evalGate(type, ins, faulty, faultNetId, faultSinkGid, gid, stuckVal);
+        if (faultSinkGid < 0 && out === faultNetId) fv = stuckVal;
+        faulty[out] = fv;
+        if (good[out] !== faulty[out]) diffNets.add(out);
+      });
+      if (faultSinkGid < 0 && good[faultNetId] !== faulty[faultNetId]) diffNets.add(faultNetId);
+
+      const detectedPOs = C499.po.filter((nid) => diffNets.has(nid)).map((nid) => netById.get(nid).name);
+      simState = { fid, lineName, saType, status, vecId, faultNetId, faultSinkGid, coneNets, fullCone, good, faulty, diffNets, detectedPOs };
+      renderFaultInfo();
+    }
+
+    function renderFaultInfo() {
+      const box = document.getElementById("faultInfoBox");
+      if (!simState) return;
+      const isRed = simState.status === "UNDETECTABLE";
+      box.innerHTML = `
+        <div class="font-bold" style="color:#ef4444">${simState.fid}: ${simState.lineName} ${simState.saType}</div>
+        <div>Status: <strong style="color:${isRed ? "#ef4444" : "#10b981"}">${simState.status}</strong>${simState.vecId ? " (" + simState.vecId + ")" : ""}</div>
+        <div class="text-[var(--muted-foreground)] font-sans mt-1">${isRed
+          ? "Redundant! Watch its forward cone get blocked before reaching any Primary Output (0 backtracks)."
+          : `Sensitizes <strong>${simState.diffNets.size}</strong> nets → observed at PO <code>${simState.detectedPOs.join(", ")}</code>!`}</div>`;
+    }
+
+    function renderInspector() {
+      const box = document.getElementById("inspectorBody");
+      if (!selectedNode) return;
+      const nd = selectedNode, net = netById.get(nd.nid);
+      const gate = nd.gid !== undefined ? gateById.get(nd.gid) : null;
+      const ins = gate ? gate.ins.map((i) => netById.get(i).name).join(", ") : "— (PI)";
+      const outs = (fanoutsOf.get(nd.nid) || []).map((f) => `${gateById.get(f.gid).type}(${netById.get(gateById.get(f.gid).out).name})`).join(", ") || (net.isPo ? "Primary Output" : "—");
+      let valRow = "";
+      if (simState) {
+        const g = simState.good[nd.nid], fv = simState.faulty[nd.nid];
+        const sym = g === fv ? String(g) : (g === 1 ? "D (1/0)" : "D̄ (0/1)");
+        valRow = `<div>Value: <strong style="color:${g!==fv?"#f97316":"#10b981"}">${sym}</strong></div>`;
+      }
+      box.innerHTML = `
+        <div class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--background)] space-y-1">
+          <div class="font-bold">${nd.kind} · Net <code>${nd.label}</code></div>
+          <div>ID: <strong>${nd.nid}</strong> · Level: <strong>L${net.lvl}</strong></div>
+          <div>In: <span class="text-[var(--muted-foreground)]">${ins}</span></div>
+          <div>Out: <span class="text-[var(--muted-foreground)]">${outs}</span></div>
+          ${valRow}
+        </div>`;
+    }
+
+    function fitView() {
+      const rect = canvas.getBoundingClientRect();
+      const sx = (rect.width - 20) / WORLD_W, sy = (rect.height - 20) / WORLD_H;
+      cam.scale = Math.max(0.15, Math.min(sx, sy, 1.2));
+      cam.tx = (rect.width - WORLD_W * cam.scale) / 2;
+      cam.ty = (rect.height - WORLD_H * cam.scale) / 2;
+    }
+
+    function cubicPt(t, x1, y1, cx1, cy1, cx2, cy2, x2, y2) {
+      const mt = 1 - t;
+      const x = mt*mt*mt*x1 + 3*mt*mt*t*cx1 + 3*mt*t*t*cx2 + t*t*t*x2;
+      const y = mt*mt*mt*y1 + 3*mt*mt*t*cy1 + 3*mt*t*t*cy2 + t*t*t*y2;
+      return [x, y];
+    }
+
+    function getThemeColors() {
+      const cs = getComputedStyle(document.documentElement);
+      const isLight = document.documentElement.classList.contains("light");
+      return {
+        bg: cs.getPropertyValue("--background").trim() || (isLight ? "#f8fafc" : "#070c17"),
+        card: cs.getPropertyValue("--card").trim() || (isLight ? "#ffffff" : "#0f172a"),
+        border: cs.getPropertyValue("--border").trim() || (isLight ? "#cbd5e1" : "#1e293b"),
+        fg: cs.getPropertyValue("--foreground").trim() || (isLight ? "#0f172a" : "#e2e8f0"),
+        muted: cs.getPropertyValue("--muted-foreground").trim() || "#64748b",
+      };
+    }
+
+    function updateModeButtons() {
+      const map = { all: "btnModeAll", xor: "btnModeXor", cone: "btnModeCone" };
+      Object.entries(map).forEach(([k, id]) => {
+        const b = document.getElementById(id);
+        const a = viewMode === k;
+        b.className = "mode-btn px-3 py-1.5 rounded-lg font-semibold border cursor-pointer " +
+          (a ? "bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]"
+             : "bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]");
+      });
+    }
+
+    function updatePlayBtn() {
+      document.getElementById("btnPlay").textContent = playing ? "⏸ Pause Wave" : "▶ Play Wave";
+    }
+
+    function drawFrame(now) {
+      if (!lastTs) lastTs = now;
+      const dt = Math.min(0.08, (now - lastTs) / 1000);
+      lastTs = now;
+
+      if (playing) {
+        const spd = Number(document.getElementById("speedSel").value);
+        waveProgress += dt * 1.15 * spd;
+        if (waveProgress > 13.4) {
+          if (document.getElementById("loopChk").checked) waveProgress = 0.0;
+          else { waveProgress = 12.99; playing = false; updatePlayBtn(); }
+        }
+      }
+
+      const curCol = Math.min(12, Math.floor(waveProgress));
+      const pulsePhase = (now * 0.004) % 1;
+
+      // Update level HUD & strip
+      const stageBadge = document.getElementById("stageBadge");
+      const stageText = document.getElementById("stageText");
+      stageBadge.textContent = curCol === 12 ? "POs" : `L${curCol}`;
+      if (curCol === 12 && simState) {
+        if (simState.status === "UNDETECTABLE") {
+          stageBadge.style.background = "#ef4444";
+          stageText.textContent = `${simState.fid} BLOCKED — No D/D̄ reaches any PO (PROVEN REDUNDANT!)`;
+        } else {
+          stageBadge.style.background = "#10b981";
+          stageText.textContent = `DETECTED! D/D̄ reached PO ${simState.detectedPOs.join(", ")} via vector ${simState.vecId}`;
+        }
+      } else {
+        stageBadge.style.background = (curCol >= 1 && curCol <= 5) ? "#a855f7" : "#f97316";
+        stageText.textContent = LEVEL_DESC[curCol];
+      }
+
+      let activeDiffCount = 0;
+      if (simState) {
+        simState.diffNets.forEach((nid) => { if (netById.get(nid).lvl <= curCol) activeDiffCount++; });
+      }
+      document.getElementById("waveStats").textContent = `Sensitized D/D̄ nets: ${activeDiffCount} / ${simState ? simState.diffNets.size : 0}`;
+
+      stripBtns.forEach((b, i) => {
+        if (i === curCol) {
+          b.style.background = "#f97316"; b.style.color = "#fff"; b.style.borderColor = "#f97316";
+        } else if (i < curCol) {
+          b.style.background = "rgba(56,189,248,0.22)"; b.style.color = "var(--foreground)"; b.style.borderColor = "var(--border)";
+        } else {
+          b.style.background = "var(--background)"; b.style.color = "var(--muted-foreground)"; b.style.borderColor = "var(--border)";
+        }
+      });
+
+      // Canvas draw
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const th = getThemeColors();
+      ctx.fillStyle = th.bg;
+      ctx.fillRect(0, 0, rect.width, rect.height);
+
+      ctx.save();
+      ctx.translate(cam.tx, cam.ty);
+      ctx.scale(cam.scale, cam.scale);
+
+      // Level column bands + glowing active wave scanner
+      for (let c = 0; c <= 12; c++) {
+        const bx = PAD_X + c * COL_X_GAP - 14;
+        const isCur = c === curCol;
+        ctx.fillStyle = isCur ? "rgba(249,115,22,0.12)" : th.card;
+        ctx.globalAlpha = isCur ? 1 : 0.42;
+        ctx.fillRect(bx, 18, NODE_W + 28, WORLD_H - 36);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = isCur ? "#f97316" : th.border;
+        ctx.lineWidth = isCur ? 2.5 : 1;
+        ctx.strokeRect(bx, 18, NODE_W + 28, WORLD_H - 36);
+
+        ctx.fillStyle = isCur ? "#f97316" : th.muted;
+        ctx.font = "bold 14px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(c === 0 ? "L0 (41 PIs)" : c === 12 ? "32 POs" : `L${c} (${colNodes[c].length})`, bx + (NODE_W + 28) / 2, 40);
+      }
+
+      // Vertical wave front beam
+      const waveX = PAD_X + waveProgress * COL_X_GAP;
+      const grad = ctx.createLinearGradient(waveX - 50, 0, waveX + 20, 0);
+      grad.addColorStop(0, "rgba(56,189,248,0)");
+      grad.addColorStop(0.75, "rgba(249,115,22,0.18)");
+      grad.addColorStop(1, "rgba(249,115,22,0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(waveX - 50, 18, 70, WORLD_H - 36);
+
+      // Wires + Animated Signal Pulses
+      const particles = [];
+      for (const w of wireGeom) {
+        const isFaultEdge = simState && simState.faultSinkGid === w.gid && simState.faultNetId === w.inId;
+        const isDiff = simState && simState.diffNets.has(w.inId) && (w.isPo || simState.diffNets.has(w.out));
+        const inCone = !simState || (simState.fullCone.has(w.inId) && (w.isPo || simState.fullCone.has(w.out)));
+        if (viewMode === "cone" && simState && !inCone && !isFaultEdge) continue;
+
+        const reached = waveProgress >= w.srcLvl;
+        const inFlight = waveProgress >= w.srcLvl && waveProgress <= w.dstLvl + 0.5;
+        const tEdge = Math.max(0, Math.min(1, (waveProgress - w.srcLvl) / Math.max(0.4, w.dstLvl - w.srcLvl)));
+
+        ctx.beginPath();
+        ctx.moveTo(w.x1, w.y1);
+        ctx.bezierCurveTo(w.mx, w.y1, w.mx, w.y2, w.x2, w.y2);
+
+        if (isFaultEdge && reached) {
+          ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 4.5; ctx.globalAlpha = 1;
+          particles.push({ w, t: pulsePhase, color: "#ef4444", r: 6.5 });
+        } else if (isDiff && reached) {
+          ctx.strokeStyle = "#f97316"; ctx.lineWidth = 3.5; ctx.globalAlpha = 0.95;
+          particles.push({ w, t: inFlight ? tEdge : pulsePhase, color: "#fb923c", r: 6 });
+        } else if (simState && simState.status === "UNDETECTABLE" && simState.coneNets.has(w.inId) && simState.coneNets.has(w.out) && reached) {
+          ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2.2; ctx.globalAlpha = 0.65;
+          if (inFlight) particles.push({ w, t: tEdge, color: "#f87171", r: 4.5 });
+        } else if (viewMode === "xor" && w.gtype === "XOR") {
+          ctx.strokeStyle = "#a855f7"; ctx.lineWidth = 1.5; ctx.globalAlpha = reached ? 0.55 : 0.18;
+          if (inFlight) particles.push({ w, t: tEdge, color: "#c084fc", r: 3.2 });
+        } else {
+          const valBit = simState ? simState.good[w.inId] : 0;
+          ctx.strokeStyle = reached ? (valBit ? "#10b981" : "#38bdf8") : th.muted;
+          ctx.lineWidth = inFlight ? 1.5 : 0.85;
+          ctx.globalAlpha = inFlight ? 0.45 : (simState ? 0.14 : 0.25);
+          if (inFlight && (w.inId % 3 === 0)) particles.push({ w, t: tEdge, color: valBit ? "#34d399" : "#38bdf8", r: 3.0 });
+        }
+        ctx.stroke();
+      }
+
+      // Draw glowing moving light particles on top of wires
+      ctx.globalAlpha = 1;
+      for (const p of particles) {
+        const [px, py] = cubicPt(p.t, p.w.x1, p.w.y1, p.w.mx, p.w.y1, p.w.mx, p.w.y2, p.w.x2, p.w.y2);
+        ctx.beginPath();
+        ctx.arc(px, py, p.r * 1.9, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = 0.28;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(px, py, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff";
+        ctx.globalAlpha = 0.95;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Draw Nodes
+      for (const nd of allDrawable) {
+        const reached = waveProgress >= nd.col;
+        const isFaultStem = simState && simState.faultSinkGid < 0 && simState.faultNetId === nd.nid && nd.kind !== "PO";
+        const isFaultSink = simState && simState.faultSinkGid >= 0 && nd.gid === simState.faultSinkGid;
+        const isDiff = simState && simState.diffNets.has(nd.nid) && reached;
+        const inCone = !simState || simState.fullCone.has(nd.nid);
+        const isSel = selectedNode && selectedNode.key === nd.key;
+
+        if (viewMode === "cone" && simState && !inCone && !isFaultSink) continue;
+
+        let alpha = reached ? 1 : 0.35;
+        if (viewMode === "xor" && nd.kind !== "XOR" && !isDiff && !isFaultStem && !isFaultSink) alpha = 0.2;
+        if (simState && !inCone && !isFaultSink) alpha = Math.min(alpha, 0.22);
+
+        ctx.globalAlpha = alpha;
+        const baseColor = GATE_COLORS[nd.kind] || "#38bdf8";
+        const isFaultNode = (isFaultStem || isFaultSink) && reached;
+
+        // Pulsing halo on fault site or detected PO
+        if (isFaultNode || (isDiff && nd.kind === "PO")) {
+          const haloR = 16 + Math.sin(now * 0.008) * 6;
+          ctx.beginPath();
+          ctx.arc(nd.x + NODE_W / 2, nd.y, haloR + 14, 0, Math.PI * 2);
+          ctx.fillStyle = isFaultNode ? "rgba(239,68,68,0.28)" : "rgba(249,115,22,0.34)";
+          ctx.fill();
+        }
+
+        ctx.fillStyle = isFaultNode ? "#ef4444" : isDiff ? "#f97316" : th.card;
+        ctx.strokeStyle = isSel ? "#facc15" : (isFaultNode ? "#fca5a5" : isDiff ? "#fdba74" : baseColor);
+        ctx.lineWidth = isSel ? 3.5 : (isDiff || isFaultNode ? 2.8 : 1.8);
+
+        ctx.beginPath();
+        ctx.roundRect(nd.x, nd.y - NODE_H / 2, NODE_W, NODE_H, (nd.kind === "PI" || nd.kind === "PO") ? 13 : 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = (isDiff || isFaultNode) ? "#ffffff" : th.fg;
+        ctx.font = "bold 11px ui-monospace, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        const topTxt = (nd.kind === "PI" || nd.kind === "PO") ? nd.label : nd.kind;
+        ctx.fillText(topTxt, nd.x + NODE_W / 2, nd.y - (nd.kind === "PI" || nd.kind === "PO" ? 0 : 3));
+        if (nd.kind !== "PI" && nd.kind !== "PO") {
+          ctx.fillStyle = (isDiff || isFaultNode) ? "#fff7ed" : th.muted;
+          ctx.font = "9.5px ui-monospace, monospace";
+          ctx.fillText(isDiff ? (simState.good[nd.nid] ? "D" : "D̄") : nd.label, nd.x + NODE_W / 2, nd.y + 7);
+        }
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.restore();
+      document.getElementById("zoomReadout").textContent = Math.round(cam.scale * 100) + "%";
+      requestAnimationFrame(drawFrame);
+    }
+
+    function hitTest(cx, cy) {
+      const rect = canvas.getBoundingClientRect();
+      const wx = (cx - rect.left - cam.tx) / cam.scale;
+      const wy = (cy - rect.top - cam.ty) / cam.scale;
+      for (let i = allDrawable.length - 1; i >= 0; i--) {
+        const nd = allDrawable[i];
+        if (wx >= nd.x && wx <= nd.x + NODE_W && wy >= nd.y - NODE_H / 2 && wy <= nd.y + NODE_H / 2) return nd;
+      }
+      return null;
+    }
+
+    canvas.addEventListener("mousedown", (e) => { dragging = true; moved = false; dragStart = { x: e.clientX - cam.tx, y: e.clientY - cam.ty }; });
+    window.addEventListener("mousemove", (e) => { if (!dragging) return; moved = true; cam.tx = e.clientX - dragStart.x; cam.ty = e.clientY - dragStart.y; });
+    window.addEventListener("mouseup", (e) => {
+      if (!dragging) return; dragging = false;
+      if (!moved) { selectedNode = hitTest(e.clientX, e.clientY); renderInspector(); }
+    });
+    canvas.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      const next = Math.max(0.12, Math.min(3.5, cam.scale * (e.deltaY < 0 ? 1.15 : 0.87)));
+      cam.tx = mx - (mx - cam.tx) * (next / cam.scale);
+      cam.ty = my - (my - cam.ty) * (next / cam.scale);
+      cam.scale = next;
+    }, { passive: false });
+
+    document.getElementById("btnPlay").addEventListener("click", () => {
+      if (!playing && waveProgress >= 12.9) waveProgress = 0;
+      playing = !playing; updatePlayBtn();
+    });
+    document.getElementById("btnReset").addEventListener("click", () => { waveProgress = 0; playing = true; updatePlayBtn(); });
+    document.getElementById("btnPrevLvl").addEventListener("click", () => { playing = false; waveProgress = Math.max(0, Math.floor(waveProgress) - 1 + 0.35); updatePlayBtn(); });
+    document.getElementById("btnNextLvl").addEventListener("click", () => { playing = false; waveProgress = Math.min(12.35, Math.floor(waveProgress) + 1 + 0.35); updatePlayBtn(); });
+    document.getElementById("btnZoomIn").addEventListener("click", () => { cam.scale = Math.min(3.5, cam.scale * 1.25); });
+    document.getElementById("btnZoomOut").addEventListener("click", () => { cam.scale = Math.max(0.12, cam.scale * 0.8); });
+    document.getElementById("btnFit").addEventListener("click", fitView);
+
+    document.getElementById("btnModeAll").addEventListener("click", () => { viewMode = "all"; updateModeButtons(); });
+    document.getElementById("btnModeXor").addEventListener("click", () => { viewMode = "xor"; updateModeButtons(); });
+    document.getElementById("btnModeCone").addEventListener("click", () => { viewMode = "cone"; updateModeButtons(); });
+
+    faultSel.addEventListener("change", () => {
+      simulateFault(C499.faults[Number(faultSel.value)]);
+      waveProgress = 0;
+      playing = true;
+      updatePlayBtn();
+    });
+
+    document.getElementById("searchBox").addEventListener("keydown", (e) => {
+      if (e.key !== "Enter") return;
+      const net = netByName.get(e.target.value.trim());
+      if (net) {
+        const nd = nodePos.get(net.id);
+        selectedNode = nd;
+        const rect = canvas.getBoundingClientRect();
+        cam.scale = Math.max(cam.scale, 1.05);
+        cam.tx = rect.width / 2 - (nd.x + NODE_W / 2) * cam.scale;
+        cam.ty = rect.height / 2 - nd.y * cam.scale;
+        renderInspector();
+      }
+    });
+
+    // Boot with F094: 45->281 SA1 (full L1..L11 D-path across every stage of c499!)
+    faultSel.value = "0";
+    simulateFault(C499.faults[0]);
+    updateModeButtons();
+    updatePlayBtn();
+    requestAnimationFrame(() => { fitView(); requestAnimationFrame(drawFrame); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PODEM ATPG — Interactive HTML Animation (FaTA-G)</title>
+  <style>
+    :root {
+      --bg: #070c17;
+      --card: #0f172a;
+      --border: #1e293b;
+      --fg: #e2e8f0;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-fg: #082f49;
+      --error: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+      background: rgba(148,163,184,0.12);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+    .title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill-tag { background: var(--primary); color: var(--primary-fg); font-weight: 700; font-size: 12px; padding: 2px 10px; border-radius: 999px; }
+    h1 { margin: 0; font-size: 20px; font-weight: 700; }
+    .sub { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, select {
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 8px;
+      padding: 7px 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, opacity 0.15s;
+    }
+    button:hover:not(:disabled) { border-color: var(--primary); }
+    button:disabled { opacity: 0.4; cursor: default; }
+    .btn-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn-primary:hover:not(:disabled) { opacity: 0.9; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    .counter { font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); }
+    .dots { width: 100%; display: flex; gap: 6px; margin-top: 8px; }
+    .dot { height: 7px; flex: 1; border-radius: 999px; border: none; padding: 0; background: var(--border); cursor: pointer; }
+    .dot.done { background: rgba(56,189,248,0.45); }
+    .dot.active { background: var(--primary); }
+
+    .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+    .stage-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+    .phase-badge { font-size: 12px; font-weight: 800; letter-spacing: 0.04em; padding: 3px 10px; border-radius: 999px; }
+    .step-title { margin: 0; font-size: 15px; font-weight: 700; }
+    .fault-badge { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; color: var(--error); border: 1px solid var(--error); padding: 3px 9px; border-radius: 6px; }
+
+    .svg-box { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 8px; overflow-x: auto; }
+    svg { width: 100%; height: auto; min-width: 540px; display: block; user-select: none; }
+    .narration { margin-top: 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-size: 13.5px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+
+    .side { display: flex; flex-direction: column; gap: 14px; }
+    .section-h { margin: 0 0 10px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); display: flex; justify-content: space-between; }
+    .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .mini { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+    .mini-k { font-size: 11.5px; color: var(--muted); }
+    .mini-v { font-family: ui-monospace, monospace; font-size: 13px; font-weight: 700; margin-top: 2px; }
+    .stack-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; margin-bottom: 10px; }
+    .stack-row { font-family: ui-monospace, monospace; font-size: 12px; padding: 5px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--card); display: flex; justify-content: space-between; margin-top: 6px; }
+    .pi-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .pi-chip { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+    .code-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 8px; font-family: ui-monospace, monospace; font-size: 12px; }
+    .code-line { padding: 4px 8px; border-radius: 4px; border-left: 3px solid transparent; transition: background 0.2s, border-color 0.2s; }
+
+    @keyframes dashFlow { to { stroke-dashoffset: -28; } }
+    @keyframes dashBack { to { stroke-dashoffset: 28; } }
+    @keyframes pulseRing { 0%, 100% { opacity: 0.95; } 50% { opacity: 0.4; } }
+    .anim-forward { stroke-dasharray: 8 6; animation: dashFlow 0.75s linear infinite; }
+    .anim-backtrace { stroke-dasharray: 8 6; animation: dashBack 0.75s linear infinite; }
+    .anim-pulse { animation: pulseRing 1.2s ease-in-out infinite; }
+    .wire-line { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.25s; }
+    .gate-box { transition: fill 0.25s, stroke 0.25s; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card header">
+      <div>
+        <div class="title-row">
+          <span class="pill-tag">FaTA-G · PODEM</span>
+          <h1>PODEM ATPG Interactive Animation</h1>
+        </div>
+        <p class="sub">Objective Selection, SCOAP Backtrace, 9-Valued Forward Implication (<code>0/1/X/D/D̄</code>), Backtracking &amp; Redundancy Proofs (offline HTML).</p>
+      </div>
+      <div class="btn-row">
+        <button data-scenario="c17" class="scenario-btn">1. c17.bench (F007 · D → D̄)</button>
+        <button data-scenario="backtrack" class="scenario-btn">2. Backtrack Demo</button>
+        <button data-scenario="redundant" class="scenario-btn">3. Redundant Proof</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <div class="btn-row">
+          <button id="btnReset">⏮ Reset</button>
+          <button id="btnPrev">◀ Prev</button>
+          <button id="btnPlay" class="btn-primary">▶ Play Animation</button>
+          <button id="btnNext">Next ▶</button>
+        </div>
+        <div class="btn-row">
+          <label style="font-size:12px;color:var(--muted)">Speed
+            <select id="speedSelect">
+              <option value="2600">0.75× Slow</option>
+              <option value="1800" selected>1× Normal</option>
+              <option value="1050">1.75× Fast</option>
+            </select>
+          </label>
+          <span id="stepCounter" class="counter">Step 1 / 9</span>
+        </div>
+      </div>
+      <div id="stepDots" class="dots"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="stage-head">
+          <div class="title-row">
+            <span id="phaseBadge" class="phase-badge">INIT</span>
+            <h2 id="stepTitle" class="step-title">Loading...</h2>
+          </div>
+          <span id="faultBadge" class="fault-badge">Fault</span>
+        </div>
+        <div class="svg-box">
+          <svg id="circuitSvg" viewBox="0 0 740 340"></svg>
+        </div>
+        <div id="narrationBox" class="narration"></div>
+        <div class="legend">
+          <span><i class="swatch" style="background:#38bdf8"></i> <code>0</code></span>
+          <span><i class="swatch" style="background:#10b981"></i> <code>1</code></span>
+          <span><i class="swatch" style="background:#94a3b8"></i> <code>X</code></span>
+          <span><i class="swatch" style="background:#f97316"></i> <code>D</code> (1/0) / <code>D̄</code> (0/1)</span>
+          <span><i class="swatch" style="background:#a855f7"></i> Backtrace</span>
+          <span><i class="swatch" style="background:#ef4444"></i> Fault / Conflict / Backtrack</span>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="card">
+          <div class="section-h"><span>Live PODEM Engine State</span></div>
+          <div class="mini-grid">
+            <div class="mini"><div class="mini-k">Objective</div><div id="stateObjective" class="mini-v">—</div></div>
+            <div class="mini"><div class="mini-k">Backtrace → PI</div><div id="stateBacktrace" class="mini-v">—</div></div>
+            <div class="mini"><div class="mini-k">D-Frontier</div><div id="stateDFrontier" class="mini-v">[]</div></div>
+            <div class="mini"><div class="mini-k">Backtracks / Status</div><div id="stateStatus" class="mini-v">0</div></div>
+          </div>
+          <div class="stack-box">
+            <div class="mini-k" style="display:flex;justify-content:space-between"><span>Decision Stack (<code>decisions_</code>)</span><span>LIFO</span></div>
+            <div id="decisionStack"></div>
+          </div>
+          <div class="stack-box" style="margin-bottom:0">
+            <div class="mini-k">Primary Input Assignment</div>
+            <div id="piVector" class="pi-chips"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-h"><span>PODEM Loop</span><code>src/atpg.cpp</code></div>
+          <div id="codeBox" class="code-box">
+            <div data-code="check" class="code-line">1. if (is_detected()) return DETECTED;</div>
+            <div data-code="dead" class="code-line">2. if (is_conflict_or_dead()) goto backtrack;</div>
+            <div data-code="obj" class="code-line">3. select_objective(obj_net, obj_val);</div>
+            <div data-code="bt" class="code-line">4. backtrace(obj_net, obj_val, pi, val);</div>
+            <div data-code="assign" class="code-line">5. decisions_.push({pi, val, trail_mark});</div>
+            <div data-code="imply" class="code-line">6. assign_pi_and_imply(pi, val);</div>
+            <div data-code="backtrack" class="code-line">7. backtrack: unwind_trail(); flip(pi);</div>
+            <div data-code="redundant" class="code-line">8. if (decisions_.empty()) return REDUNDANT;</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const VAL_STYLE = {
+      "0":   { stroke: "#38bdf8", fill: "#0ea5e9", text: "#ffffff" },
+      "1":   { stroke: "#10b981", fill: "#059669", text: "#ffffff" },
+      "X":   { stroke: "#64748b", fill: "#475569", text: "#f8fafc" },
+      "1/X": { stroke: "#f59e0b", fill: "#d97706", text: "#ffffff" },
+      "D":   { stroke: "#f97316", fill: "#ea580c", text: "#ffffff" },
+      "D̄":   { stroke: "#f97316", fill: "#ea580c", text: "#ffffff" },
+    };
+    const PHASE_COLORS = {
+      INIT:      "background:#475569;color:#ffffff",
+      OBJECTIVE: "background:#0284c7;color:#ffffff",
+      BACKTRACE: "background:#9333ea;color:#ffffff",
+      IMPLY:     "background:#059669;color:#ffffff",
+      CONFLICT:  "background:#dc2626;color:#ffffff",
+      BACKTRACK: "background:#e11d48;color:#ffffff",
+      DETECTED:  "background:#ea580c;color:#ffffff",
+      REDUNDANT: "background:#b91c1c;color:#ffffff",
+    };
+
+    const SCENARIOS = {
+      c17: {
+        faultLabel: "F007: branch 3 → 10 SA1",
+        pis: ["1", "2", "3", "6", "7"],
+        levels: [
+          { label: "L0 (PIs)", x: 25, w: 96 },
+          { label: "L1", x: 185, w: 112 },
+          { label: "L2", x: 365, w: 112 },
+          { label: "L3", x: 540, w: 112 },
+          { label: "POs", x: 672, w: 54 },
+        ],
+        nodes: {
+          "1":  { kind: "PI",   x: 42,  y: 52,  label: "1" },
+          "2":  { kind: "PI",   x: 42,  y: 114, label: "2" },
+          "3":  { kind: "PI",   x: 42,  y: 176, label: "3" },
+          "6":  { kind: "PI",   x: 42,  y: 238, label: "6" },
+          "7":  { kind: "PI",   x: 42,  y: 294, label: "7" },
+          "10": { kind: "NAND", x: 210, y: 74,  label: "10" },
+          "11": { kind: "NAND", x: 210, y: 214, label: "11" },
+          "16": { kind: "NAND", x: 390, y: 146, label: "16" },
+          "19": { kind: "NAND", x: 390, y: 254, label: "19" },
+          "22": { kind: "NAND", x: 565, y: 108, label: "22" },
+          "23": { kind: "NAND", x: 565, y: 224, label: "23" },
+          "PO22": { kind: "PO", x: 678, y: 108, label: "22" },
+          "PO23": { kind: "PO", x: 678, y: 224, label: "23" },
+        },
+        wires: [
+          { id: "1->10",  net: "1",  d: "M 98 52 L 155 52 L 155 64 L 210 64" },
+          { id: "3->10",  net: "3b", d: "M 98 176 L 145 176 L 145 84 L 210 84", isFaultSite: true, faultTag: "SA1", fx: 162, fy: 84 },
+          { id: "3->11",  net: "3",  d: "M 98 176 L 145 176 L 145 204 L 210 204" },
+          { id: "6->11",  net: "6",  d: "M 98 238 L 165 238 L 165 224 L 210 224" },
+          { id: "2->16",  net: "2",  d: "M 98 114 L 330 114 L 330 136 L 390 136" },
+          { id: "11->16", net: "11", d: "M 272 214 L 330 214 L 330 156 L 390 156" },
+          { id: "11->19", net: "11", d: "M 272 214 L 330 214 L 330 244 L 390 244" },
+          { id: "7->19",  net: "7",  d: "M 98 294 L 330 294 L 330 264 L 390 264" },
+          { id: "10->22", net: "10", d: "M 272 74 L 512 74 L 512 98 L 565 98" },
+          { id: "16->22", net: "16", d: "M 452 146 L 512 146 L 512 118 L 565 118" },
+          { id: "16->23", net: "16", d: "M 452 146 L 512 146 L 512 214 L 565 214" },
+          { id: "19->23", net: "19", d: "M 452 254 L 512 254 L 512 234 L 565 234" },
+          { id: "22->PO", net: "22", d: "M 627 108 L 678 108" },
+          { id: "23->PO", net: "23", d: "M 627 224 L 678 224" },
+        ],
+        steps: [
+          {
+            phase: "INIT", title: "Start PODEM on c17.bench for Fault F007 (3 → 10 SA1)", code: "check",
+            objective: "None yet", backtrace: "—", dFrontier: "[]", status: "0 · INIT", stack: [],
+            vals: { "1":"X","2":"X","3":"X","3b":"X","6":"X","7":"X","10":"X","11":"X","16":"X","19":"X","22":"X","23":"X" },
+            activeWires: [], backtraceWires: [], highlightNodes: ["10"],
+            narration: "All 11 nets start at unknown <strong>X</strong>. Target fault <strong>F007</strong> is stuck-at-1 on branch <code>3 → 10</code>. Branch <code>3 → 11</code> is fault-free."
+          },
+          {
+            phase: "OBJECTIVE", title: "Objective 1: Excite Fault Site (Force Net 3 = 0)", code: "obj",
+            objective: "(net 3, val 0)", backtrace: "Pending...", dFrontier: "[]", status: "0 · SEARCH", stack: [],
+            vals: { "1":"X","2":"X","3":"X","3b":"X","6":"X","7":"X","10":"X","11":"X","16":"X","19":"X","22":"X","23":"X" },
+            activeWires: ["3->10"], backtraceWires: [], highlightNodes: ["3"],
+            narration: "To excite <code>SA1</code> on branch <code>3 → 10</code>, the good circuit must drive the opposite value <strong>0</strong> onto net <code>3</code>, creating <strong>D̄ (0/1)</strong>."
+          },
+          {
+            phase: "BACKTRACE", title: "Backtrace 1: Net 3 Is Already a Primary Input", code: "bt",
+            objective: "(net 3, val 0)", backtrace: "PI 3 = 0", dFrontier: "[]", status: "0 · SEARCH", stack: [],
+            vals: { "1":"X","2":"X","3":"X","3b":"X","6":"X","7":"X","10":"X","11":"X","16":"X","19":"X","22":"X","23":"X" },
+            activeWires: [], backtraceWires: ["3->10"], highlightNodes: ["3"],
+            narration: "<code>backtrace(net 3, 0)</code> sees <code>nets[3].is_pi == true</code> and immediately returns Primary Input decision <strong>PI 3 = 0</strong>."
+          },
+          {
+            phase: "IMPLY", title: "Assign PI 3 = 0 & Forward Imply Across Levels", code: "imply",
+            objective: "(net 3, val 0)", backtrace: "PI 3 = 0", dFrontier: "[g10]", status: "0 · SEARCH",
+            stack: [{ pi: "3", val: "0", flipped: false }],
+            vals: { "1":"X","2":"X","3":"0","3b":"D̄","6":"X","7":"X","10":"1/X","11":"1","16":"X","19":"X","22":"X","23":"X" },
+            activeWires: ["3->10","3->11","11->16","11->19"], backtraceWires: [], highlightNodes: ["3","10","11"],
+            narration: "Setting <strong>PI 3 = 0</strong> excites branch <code>3 → 10</code> to <strong>D̄ (0/1)</strong>. Forward implication sets <code>g11 = NAND(0, X) = 1</code>, while <code>g10 = NAND(X, D̄) = (1/X)</code> enters the <strong>D-frontier</strong>."
+          },
+          {
+            phase: "OBJECTIVE", title: "Objective 2: Sensitize Gate 10 (Non-Controlling Value = 1)", code: "obj",
+            objective: "(net 1, val 1)", backtrace: "PI 1 = 1", dFrontier: "[g10]", status: "0 · SEARCH",
+            stack: [{ pi: "3", val: "0", flipped: false }],
+            vals: { "1":"X","2":"X","3":"0","3b":"D̄","6":"X","7":"X","10":"1/X","11":"1","16":"X","19":"X","22":"X","23":"X" },
+            activeWires: [], backtraceWires: ["1->10"], highlightNodes: ["1","10"],
+            narration: "<code>select_objective()</code> picks D-frontier gate <code>g10 (NAND)</code>. Its non-controlling value is <strong>1</strong> on unknown input <code>net 1</code> (already a PI) → returns <strong>PI 1 = 1</strong>."
+          },
+          {
+            phase: "IMPLY", title: "Assign PI 1 = 1 & Propagate D to Net 10", code: "imply",
+            objective: "(net 1, val 1)", backtrace: "PI 1 = 1", dFrontier: "[g22]", status: "0 · SEARCH",
+            stack: [{ pi: "3", val: "0", flipped: false }, { pi: "1", val: "1", flipped: false }],
+            vals: { "1":"1","2":"X","3":"0","3b":"D̄","6":"X","7":"X","10":"D","11":"1","16":"X","19":"X","22":"X","23":"X" },
+            activeWires: ["1->10","10->22"], backtraceWires: [], highlightNodes: ["10","22"],
+            narration: "With <strong>PI 1 = 1</strong>, <code>g10 = NAND(1, D̄) = D (1/0)</code>! Now <code>g22</code> sees <code>D</code> on net <code>10</code> and <code>X</code> on net <code>16</code>, advancing the <strong>D-frontier to [g22]</strong>."
+          },
+          {
+            phase: "OBJECTIVE", title: "Objective 3: Propagate Through Gate 22 → Need Net 16 = 1", code: "obj",
+            objective: "(net 16, val 1)", backtrace: "Pending...", dFrontier: "[g22]", status: "0 · SEARCH",
+            stack: [{ pi: "3", val: "0", flipped: false }, { pi: "1", val: "1", flipped: false }],
+            vals: { "1":"1","2":"X","3":"0","3b":"D̄","6":"X","7":"X","10":"D","11":"1","16":"X","19":"X","22":"X","23":"X" },
+            activeWires: ["16->22"], backtraceWires: [], highlightNodes: ["16","22"],
+            narration: "To push <strong>D</strong> through <code>g22 (NAND)</code> to primary output <code>22</code>, side input <code>net 16</code> needs non-controlling value <strong>1</strong>. Objective = <code>(net 16, 1)</code>."
+          },
+          {
+            phase: "BACKTRACE", title: "Backtrace 3: Cross Inverting Gate g16 (1 → 0) to PI 2", code: "bt",
+            objective: "(net 16, val 1)", backtrace: "PI 2 = 0", dFrontier: "[g22]", status: "0 · SEARCH",
+            stack: [{ pi: "3", val: "0", flipped: false }, { pi: "1", val: "1", flipped: false }],
+            vals: { "1":"1","2":"X","3":"0","3b":"D̄","6":"X","7":"X","10":"D","11":"1","16":"X","19":"X","22":"X","23":"X" },
+            activeWires: [], backtraceWires: ["16->22","2->16"], highlightNodes: ["16","2"],
+            narration: "<code>backtrace(net 16, 1)</code> enters inverting gate <code>g16 = NAND(2, 11)</code> and flips desired value <strong>1 → 0</strong>. Net <code>11</code> is already <code>1</code>, so backtrace picks unknown input <strong>PI 2 = 0</strong>."
+          },
+          {
+            phase: "DETECTED", title: "Assign PI 2 = 0 → D̄ Reaches Primary Output 22 (DETECTED!)", code: "check",
+            objective: "SATISFIED", backtrace: "PI 2 = 0", dFrontier: "[] (at PO 22!)", status: "0 · DETECTED ✓",
+            stack: [{ pi: "3", val: "0", flipped: false }, { pi: "1", val: "1", flipped: false }, { pi: "2", val: "0", flipped: false }],
+            vals: { "1":"1","2":"0","3":"0","3b":"D̄","6":"X","7":"X","10":"D","11":"1","16":"1","19":"X","22":"D̄","23":"X" },
+            activeWires: ["2->16","16->22","10->22","22->PO"], backtraceWires: [], highlightNodes: ["10","16","22","PO22"],
+            narration: "<strong>PI 2 = 0</strong> sets <code>g16 = 1</code>, unlocking <code>g22 = NAND(D, 1) = D̄ (0/1)</code> right at <strong>PO 22</strong>! Test cube <code>100XX</code> (X-filled to <code>v001 = 10011</code>) detects F007 in <strong>0 backtracks</strong>."
+          },
+        ]
+      },
+      backtrack: {
+        faultLabel: "net n2 SA0 (Reconvergent Fanout)",
+        pis: ["A", "B"],
+        levels: [
+          { label: "L0 (PIs)", x: 45, w: 105 }, { label: "L1", x: 245, w: 130 },
+          { label: "L2", x: 470, w: 120 }, { label: "PO", x: 635, w: 70 },
+        ],
+        nodes: {
+          "A":   { kind: "PI",  x: 68,  y: 112, label: "A" },
+          "B":   { kind: "PI",  x: 68,  y: 236, label: "B" },
+          "n1":  { kind: "NOT", x: 278, y: 112, label: "n1" },
+          "n2":  { kind: "OR",  x: 278, y: 222, label: "n2" },
+          "Z":   { kind: "AND", x: 495, y: 168, label: "Z" },
+          "POZ": { kind: "PO",  x: 644, y: 168, label: "Z" },
+        },
+        wires: [
+          { id: "A->n1", net: "A",  d: "M 124 112 L 278 112" },
+          { id: "A->n2", net: "A",  d: "M 124 112 L 195 112 L 195 210 L 278 210" },
+          { id: "B->n2", net: "B",  d: "M 124 236 L 278 236" },
+          { id: "n1->Z", net: "n1", d: "M 340 112 L 425 112 L 425 156 L 495 156" },
+          { id: "n2->Z", net: "n2", d: "M 340 222 L 425 222 L 425 180 L 495 180", isFaultSite: true, faultTag: "SA0", fx: 382, fy: 222 },
+          { id: "Z->PO", net: "Z",  d: "M 557 168 L 644 168" },
+        ],
+        steps: [
+          {
+            phase: "INIT", title: "Reconvergent Circuit: Fault n2 SA0", code: "check",
+            objective: "None yet", backtrace: "—", dFrontier: "[]", status: "0 · INIT", stack: [],
+            vals: { "A":"X","B":"X","n1":"X","n2":"X","Z":"X" }, activeWires: [], backtraceWires: [], highlightNodes: ["n2"],
+            narration: "PI <code>A</code> fans out to <code>n1 = NOT(A)</code> and <code>n2 = OR(A, B)</code>, reconverging at <code>Z = AND(n1, n2)</code>. Target fault is <strong>n2 SA0</strong>."
+          },
+          {
+            phase: "BACKTRACE", title: "Objective (n2, 1) → Backtrace Picks First Input: PI A = 1", code: "bt",
+            objective: "(n2, val 1)", backtrace: "PI A = 1", dFrontier: "[]", status: "0 · SEARCH", stack: [],
+            vals: { "A":"X","B":"X","n1":"X","n2":"X","Z":"X" }, activeWires: [], backtraceWires: ["A->n2"], highlightNodes: ["n2","A"],
+            narration: "To excite <code>n2 SA0</code>, we need <code>n2 = 1</code>. Backtrace picks the first unknown input of <code>OR(A, B)</code>: <strong>PI A = 1</strong>."
+          },
+          {
+            phase: "CONFLICT", title: "Assign PI A = 1 → Dead End! n1 = 0 Blocks D at Gate Z", code: "dead",
+            objective: "(n2, val 1)", backtrace: "PI A = 1", dFrontier: "[] (EMPTY!)", status: "0 · CONFLICT ✕",
+            stack: [{ pi: "A", val: "1", flipped: false, conflict: true }],
+            vals: { "A":"1","B":"X","n1":"0","n2":"D","Z":"0" }, activeWires: ["A->n1","A->n2","n1->Z","n2->Z","Z->PO"],
+            backtraceWires: [], highlightNodes: ["n1","Z"], conflictNodes: ["Z"],
+            narration: "<strong>PI A = 1</strong> excites <code>n2 = D</code>, but <code>n1 = NOT(1) = 0</code> forces <code>Z = AND(0, D) = 0</code>! The <strong>D-frontier is empty</strong> — triggering a backtrack!"
+          },
+          {
+            phase: "BACKTRACK", title: "Backtrack #1: Unwind Trail & Flip PI A (1 → 0)", code: "backtrack",
+            objective: "Rewind to A", backtrace: "Flip PI A = 0", dFrontier: "[]", status: "1 · BACKTRACK",
+            stack: [{ pi: "A", val: "0", flipped: true }],
+            vals: { "A":"0","B":"X","n1":"1","n2":"X","Z":"X" }, activeWires: ["A->n1","n1->Z"], backtraceWires: [], highlightNodes: ["A","n1"],
+            narration: "PODEM runs <code>unwind_trail()</code>, increments <strong>backtracks = 1</strong>, marks <code>tried_second = true</code>, and flips <strong>PI A = 0</strong>. Now <code>n1 = 1</code> enables gate <code>Z</code>!"
+          },
+          {
+            phase: "BACKTRACE", title: "Objective (n2, 1) Again → Only Unknown Input Left Is PI B", code: "bt",
+            objective: "(n2, val 1)", backtrace: "PI B = 1", dFrontier: "[]", status: "1 · SEARCH",
+            stack: [{ pi: "A", val: "0", flipped: true }],
+            vals: { "A":"0","B":"X","n1":"1","n2":"X","Z":"X" }, activeWires: [], backtraceWires: ["B->n2"], highlightNodes: ["n2","B"],
+            narration: "<code>n2 = OR(0, X)</code> is still <code>X</code>, so backtrace follows the only remaining unknown input and returns <strong>PI B = 1</strong>."
+          },
+          {
+            phase: "DETECTED", title: "Assign PI B = 1 → D Propagates to PO Z (DETECTED!)", code: "check",
+            objective: "SATISFIED", backtrace: "PI B = 1", dFrontier: "[] (at PO Z!)", status: "1 · DETECTED ✓",
+            stack: [{ pi: "A", val: "0", flipped: true }, { pi: "B", val: "1", flipped: false }],
+            vals: { "A":"0","B":"1","n1":"1","n2":"D","Z":"D" }, activeWires: ["B->n2","n2->Z","n1->Z","Z->PO"], backtraceWires: [], highlightNodes: ["n2","Z","POZ"],
+            narration: "<strong>PI B = 1</strong> drives <code>n2 = D</code>, and since <code>n1 = 1</code>, <code>Z = AND(1, D) = D (1/0)</code> reaches <strong>PO Z</strong>! Vector <strong>(A=0, B=1)</strong> detects <code>n2 SA0</code> after <strong>1 backtrack</strong>."
+          }
+        ]
+      },
+      redundant: {
+        faultLabel: "net Z SA0 (Structurally Redundant)",
+        pis: ["A"],
+        levels: [
+          { label: "L0 (PI)", x: 60, w: 100 }, { label: "L1", x: 255, w: 120 },
+          { label: "L2", x: 465, w: 120 }, { label: "PO", x: 635, w: 70 },
+        ],
+        nodes: {
+          "A":   { kind: "PI",  x: 82,  y: 170, label: "A" },
+          "n1":  { kind: "NOT", x: 285, y: 118, label: "n1" },
+          "Z":   { kind: "AND", x: 495, y: 170, label: "Z" },
+          "POZ": { kind: "PO",  x: 644, y: 170, label: "Z" },
+        },
+        wires: [
+          { id: "A->n1", net: "A",  d: "M 138 170 L 205 170 L 205 118 L 285 118" },
+          { id: "A->Z",  net: "A",  d: "M 138 170 L 205 170 L 205 182 L 495 182" },
+          { id: "n1->Z", net: "n1", d: "M 347 118 L 425 118 L 425 158 L 495 158" },
+          { id: "Z->PO", net: "Z",  d: "M 557 170 L 644 170", isFaultSite: true, faultTag: "SA0", fx: 600, fy: 170 },
+        ],
+        steps: [
+          {
+            phase: "INIT", title: "Untestable Circuit: Z = A · Ā with Fault Z SA0", code: "check",
+            objective: "None yet", backtrace: "—", dFrontier: "[]", status: "0 · INIT", stack: [],
+            vals: { "A":"X","n1":"X","Z":"X" }, activeWires: [], backtraceWires: [], highlightNodes: ["Z"],
+            narration: "<code>Z = AND(A, NOT(A))</code> is identically <code>0</code> for every input. Watch PODEM mathematically prove <code>Z SA0</code> is redundant."
+          },
+          {
+            phase: "BACKTRACE", title: "Objective (Z, 1) → Backtrace Picks PI A = 1", code: "bt",
+            objective: "(Z, val 1)", backtrace: "PI A = 1", dFrontier: "[]", status: "0 · SEARCH", stack: [],
+            vals: { "A":"X","n1":"X","Z":"X" }, activeWires: [], backtraceWires: ["A->Z"], highlightNodes: ["Z","A"],
+            narration: "To excite <code>Z SA0</code>, we must force good value <code>Z = 1</code>. Backtracing through <code>AND</code> selects <strong>PI A = 1</strong>."
+          },
+          {
+            phase: "CONFLICT", title: "Try PI A = 1 → n1 = 0 Forces Z = 0 (Conflict!)", code: "dead",
+            objective: "(Z, val 1)", backtrace: "PI A = 1", dFrontier: "[]", status: "0 · CONFLICT ✕",
+            stack: [{ pi: "A", val: "1", flipped: false, conflict: true }],
+            vals: { "A":"1","n1":"0","Z":"0" }, activeWires: ["A->n1","A->Z","n1->Z","Z->PO"], backtraceWires: [], highlightNodes: ["Z"], conflictNodes: ["Z"],
+            narration: "Setting <strong>A = 1</strong> drives <code>n1 = 0</code>, so <code>Z = AND(1, 0) = 0</code>. Good value equals stuck value — <strong>conflict!</strong>"
+          },
+          {
+            phase: "BACKTRACK", title: "Backtrack #1: Flip PI A = 0 → Conflict Again!", code: "backtrack",
+            objective: "(Z, val 1)", backtrace: "Flip PI A = 0", dFrontier: "[]", status: "1 · CONFLICT ✕",
+            stack: [{ pi: "A", val: "0", flipped: true, conflict: true }],
+            vals: { "A":"0","n1":"1","Z":"0" }, activeWires: ["A->n1","A->Z","n1->Z","Z->PO"], backtraceWires: [], highlightNodes: ["A","Z"], conflictNodes: ["Z"],
+            narration: "PODEM unwinds and tries the only alternative <strong>PI A = 0</strong>. Again <code>Z = AND(0, 1) = 0</code> — still impossible to excite <code>Z SA0</code>!"
+          },
+          {
+            phase: "REDUNDANT", title: "Decision Stack Empty → Proven REDUNDANT!", code: "redundant",
+            objective: "IMPOSSIBLE", backtrace: "Exhausted", dFrontier: "[]", status: "1 · REDUNDANT", stack: [],
+            vals: { "A":"X","n1":"X","Z":"X" }, activeWires: [], backtraceWires: [], highlightNodes: ["Z"],
+            narration: "Both branches of <code>PI A</code> failed, leaving <code>decisions_</code> empty. PODEM returns <code>PodemOutcome::REDUNDANT</code> — a complete proof of untestability."
+          }
+        ]
+      }
+    };
+
+    let curScenarioKey = "c17", curStepIdx = 0, timer = null;
+    const $ = (id) => document.getElementById(id);
+    const el = {
+      svg: $("circuitSvg"), phaseBadge: $("phaseBadge"), stepTitle: $("stepTitle"),
+      faultBadge: $("faultBadge"), narrationBox: $("narrationBox"), stepCounter: $("stepCounter"),
+      stepDots: $("stepDots"), stateObjective: $("stateObjective"), stateBacktrace: $("stateBacktrace"),
+      stateDFrontier: $("stateDFrontier"), stateStatus: $("stateStatus"), decisionStack: $("decisionStack"),
+      piVector: $("piVector"), btnPlay: $("btnPlay"), btnPrev: $("btnPrev"), btnNext: $("btnNext"),
+      btnReset: $("btnReset"), speedSelect: $("speedSelect"),
+    };
+
+    function svgEl(tag, attrs = {}, text = null) {
+      const n = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+      if (text !== null) n.textContent = text;
+      return n;
+    }
+
+    function drawGate(g, node, val, isHi, isConf) {
+      const vs = VAL_STYLE[val] || VAL_STYLE.X;
+      const stroke = isConf ? "#ef4444" : isHi ? "#f59e0b" : vs.stroke;
+      const sw = isConf || isHi ? 2.8 : 2;
+      if (node.kind === "PI") {
+        g.appendChild(svgEl("polygon", {
+          points: `${node.x},${node.y-14} ${node.x+42},${node.y-14} ${node.x+56},${node.y} ${node.x+42},${node.y+14} ${node.x},${node.y+14}`,
+          fill: "#0f2942", stroke, "stroke-width": sw, class: "gate-box"
+        }));
+        g.appendChild(svgEl("text", { x: node.x+24, y: node.y+4, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: "#e2e8f0", "font-family": "ui-monospace, monospace" }, node.label));
+      } else if (node.kind === "PO") {
+        const isD = val === "D" || val === "D̄";
+        g.appendChild(svgEl("polygon", {
+          points: `${node.x},${node.y-14} ${node.x+44},${node.y-14} ${node.x+56},${node.y} ${node.x+44},${node.y+14} ${node.x},${node.y+14}`,
+          fill: isD ? "rgba(249,115,22,0.2)" : "#112b26", stroke: isD ? "#f97316" : stroke, "stroke-width": isD ? 3 : sw, class: "gate-box"
+        }));
+        g.appendChild(svgEl("text", { x: node.x+25, y: node.y+4, "text-anchor": "middle", "font-size": 13, "font-weight": 700, fill: "#e2e8f0", "font-family": "ui-monospace, monospace" }, node.label));
+      } else {
+        const x = node.x, y = node.y;
+        const fill = isConf ? "rgba(239,68,68,0.2)" : "#17233a";
+        if (node.kind === "NAND" || node.kind === "AND") {
+          g.appendChild(svgEl("path", { d: `M ${x} ${y-20} L ${x+28} ${y-20} A 20 20 0 0 1 ${x+28} ${y+20} L ${x} ${y+20} Z`, fill, stroke, "stroke-width": sw, class: "gate-box" }));
+          if (node.kind === "NAND") g.appendChild(svgEl("circle", { cx: x+55, cy: y, r: 5.5, fill, stroke, "stroke-width": sw }));
+        } else if (node.kind === "OR") {
+          g.appendChild(svgEl("path", { d: `M ${x} ${y-20} Q ${x+12} ${y} ${x} ${y+20} L ${x+22} ${y+20} Q ${x+48} ${y+18} ${x+58} ${y} Q ${x+48} ${y-18} ${x+22} ${y-20} Z`, fill, stroke, "stroke-width": sw, class: "gate-box" }));
+        } else if (node.kind === "NOT") {
+          g.appendChild(svgEl("polygon", { points: `${x},${y-18} ${x+48},${y} ${x},${y+18}`, fill, stroke, "stroke-width": sw, class: "gate-box" }));
+          g.appendChild(svgEl("circle", { cx: x+55, cy: y, r: 5.5, fill, stroke, "stroke-width": sw }));
+        }
+        g.appendChild(svgEl("text", { x: x+(node.kind==="NOT"?18:24), y: y+4, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#cbd5e1", "font-family": "ui-monospace, monospace" }, node.kind));
+        g.appendChild(svgEl("text", { x: x+28, y: y-26, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#94a3b8", "font-family": "ui-monospace, monospace" }, node.label));
+      }
+      const pillX = node.kind === "PI" ? node.x+48 : node.kind === "PO" ? node.x+28 : node.x+62;
+      const pillY = node.kind === "PO" ? node.y-25 : node.y-16;
+      const pw = val.length > 2 ? 32 : 24;
+      g.appendChild(svgEl("rect", { x: pillX-pw/2, y: pillY-10, width: pw, height: 19, rx: 9.5, fill: vs.fill, stroke: "#070c17", "stroke-width": 1.5 }));
+      g.appendChild(svgEl("text", { x: pillX, y: pillY+3.5, "text-anchor": "middle", "font-size": 12, "font-weight": 800, fill: vs.text, "font-family": "ui-monospace, monospace" }, val));
+    }
+
+    function render() {
+      const sc = SCENARIOS[curScenarioKey], st = sc.steps[curStepIdx];
+      document.querySelectorAll(".scenario-btn").forEach((b) => {
+        b.className = "scenario-btn" + (b.dataset.scenario === curScenarioKey ? " btn-primary" : "");
+      });
+      el.phaseBadge.textContent = st.phase;
+      el.phaseBadge.setAttribute("style", PHASE_COLORS[st.phase] || PHASE_COLORS.INIT);
+      el.stepTitle.textContent = st.title;
+      el.faultBadge.textContent = "Fault: " + sc.faultLabel;
+      el.narrationBox.innerHTML = st.narration;
+      el.stepCounter.textContent = `Step ${curStepIdx + 1} / ${sc.steps.length}`;
+      el.stepDots.innerHTML = "";
+      sc.steps.forEach((s, i) => {
+        const d = document.createElement("button");
+        d.className = "dot" + (i === curStepIdx ? " active" : i < curStepIdx ? " done" : "");
+        d.title = `Step ${i + 1}: ${s.title}`;
+        d.addEventListener("click", () => { stopPlay(); curStepIdx = i; render(); });
+        el.stepDots.appendChild(d);
+      });
+      el.stateObjective.textContent = st.objective;
+      el.stateBacktrace.textContent = st.backtrace;
+      el.stateDFrontier.textContent = st.dFrontier;
+      el.stateStatus.textContent = st.status;
+      el.decisionStack.innerHTML = st.stack.length === 0
+        ? `<div style="font-size:12px;color:var(--muted);font-style:italic;margin-top:4px">empty</div>`
+        : st.stack.slice().reverse().map((f, idx) => {
+            const c = f.conflict ? "border-color:#ef4444;color:#ef4444" : f.flipped ? "border-color:#f59e0b" : "";
+            return `<div class="stack-row" style="${c}"><span>${idx===0?"TOP → ":""}PI ${f.pi} = <strong>${f.val}</strong></span><span style="color:var(--muted)">${f.flipped?"2nd try":"1st try"}</span></div>`;
+          }).join("");
+      el.piVector.innerHTML = sc.pis.map((p) => {
+        const v = st.vals[p] || "X", vs = VAL_STYLE[v] || VAL_STYLE.X;
+        return `<span class="pi-chip" style="background:${vs.fill};color:${vs.text}">${p}=${v}</span>`;
+      }).join("");
+      document.querySelectorAll("#codeBox .code-line").forEach((line) => {
+        const a = line.dataset.code === st.code;
+        line.style.background = a ? "rgba(56,189,248,0.16)" : "transparent";
+        line.style.borderLeftColor = a ? "#38bdf8" : "transparent";
+        line.style.fontWeight = a ? "700" : "400";
+      });
+
+      el.svg.innerHTML = "";
+      const gBands = svgEl("g");
+      sc.levels.forEach((lv) => {
+        gBands.appendChild(svgEl("rect", { x: lv.x, y: 12, width: lv.w, height: 316, rx: 10, fill: "rgba(30,41,59,0.28)", stroke: "rgba(51,65,85,0.45)", "stroke-dasharray": "4 4" }));
+        gBands.appendChild(svgEl("text", { x: lv.x+lv.w/2, y: 30, "text-anchor": "middle", "font-size": 12, "font-weight": 700, fill: "#64748b", "font-family": "ui-monospace, monospace" }, lv.label));
+      });
+      el.svg.appendChild(gBands);
+
+      const gWires = svgEl("g");
+      sc.wires.forEach((w) => {
+        const v = st.vals[w.net] || "X", vs = VAL_STYLE[v] || VAL_STYLE.X;
+        const isBT = st.backtraceWires.includes(w.id), isFwd = st.activeWires.includes(w.id);
+        const isD = v === "D" || v === "D̄";
+        gWires.appendChild(svgEl("path", { d: w.d, class: "wire-line", stroke: w.isFaultSite ? "#ef4444" : vs.stroke, "stroke-width": (isD||w.isFaultSite)?3.2:2.1, opacity: isBT?0.35:0.95 }));
+        if (isBT) gWires.appendChild(svgEl("path", { d: w.d, class: "wire-line anim-backtrace", stroke: "#a855f7", "stroke-width": 4 }));
+        else if (isFwd) gWires.appendChild(svgEl("path", { d: w.d, class: "wire-line anim-forward", stroke: isD?"#fb923c":(st.phase==="CONFLICT"?"#ef4444":"#34d399"), "stroke-width": 4 }));
+        if (w.isFaultSite) {
+          gWires.appendChild(svgEl("rect", { x: w.fx-18, y: w.fy-22, width: 36, height: 17, rx: 4, fill: "#ef4444", class: "anim-pulse" }));
+          gWires.appendChild(svgEl("text", { x: w.fx, y: w.fy-10, "text-anchor": "middle", "font-size": 12, "font-weight": 800, fill: "#fff", "font-family": "ui-monospace, monospace" }, w.faultTag));
+        }
+      });
+      el.svg.appendChild(gWires);
+
+      const gNodes = svgEl("g");
+      Object.entries(sc.nodes).forEach(([key, node]) => {
+        const netKey = node.kind === "PO" ? node.label : key;
+        drawGate(gNodes, node, st.vals[netKey] || "X", (st.highlightNodes||[]).includes(key), (st.conflictNodes||[]).includes(key));
+      });
+      el.svg.appendChild(gNodes);
+
+      el.btnPrev.disabled = curStepIdx === 0;
+      el.btnNext.disabled = curStepIdx === sc.steps.length - 1;
+    }
+
+    function stopPlay() { if (timer) { clearInterval(timer); timer = null; } el.btnPlay.textContent = "▶ Play Animation"; }
+    function togglePlay() {
+      if (timer) { stopPlay(); return; }
+      if (curStepIdx >= SCENARIOS[curScenarioKey].steps.length - 1) curStepIdx = 0;
+      el.btnPlay.textContent = "⏸ Pause";
+      render();
+      timer = setInterval(() => {
+        if (curStepIdx < SCENARIOS[curScenarioKey].steps.length - 1) { curStepIdx++; render(); }
+        else stopPlay();
+      }, Number(el.speedSelect.value));
+    }
+
+    document.querySelectorAll(".scenario-btn").forEach((b) => b.addEventListener("click", () => { stopPlay(); curScenarioKey = b.dataset.scenario; curStepIdx = 0; render(); }));
+    el.btnPlay.addEventListener("click", togglePlay);
+    el.btnPrev.addEventListener("click", () => { stopPlay(); if (curStepIdx > 0) { curStepIdx--; render(); } });
+    el.btnNext.addEventListener("click", () => { stopPlay(); if (curStepIdx < SCENARIOS[curScenarioKey].steps.length - 1) { curStepIdx++; render(); } });
+    el.btnReset.addEventListener("click", () => { stopPlay(); curStepIdx = 0; render(); });
+    el.speedSelect.addEventListener("change", () => { if (timer) { stopPlay(); togglePlay(); } });
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# c17_with_x.vec — Sample 3-valued vectors (0/1/X) for c17.bench (5 PIs)
+# Use with --fill random or --fill zero in faultsim or atpg mode
+10X01
+011X0
+XX101
+1101X
+00X10

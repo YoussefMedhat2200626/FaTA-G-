@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>64-Bit PPSFP vs. PFSP Fault Simulation — Interactive Animation (FaTA-G)</title>
+  <style>
+    :root {
+      --bg:#070c17; --card:#0f172a; --panel:#0b1222; --border:#1e293b;
+      --fg:#e2e8f0; --muted:#94a3b8; --primary:#38bdf8; --pfg:#082f49;
+      --green:#10b981; --orange:#f97316; --red:#ef4444; --purple:#a855f7; --gold:#f59e0b;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--fg); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:14px; line-height:1.5; }
+    code { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:0.9em; background:rgba(148,163,184,0.13); padding:1px 5px; border-radius:4px; }
+    .wrap { max-width:1240px; margin:0 auto; padding:20px; display:flex; flex-direction:column; gap:14px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    .row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
+    .grp { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+    h1 { margin:0; font-size:20px; }
+    .sub { margin:4px 0 0; font-size:12.5px; color:var(--muted); }
+    .tag { background:var(--primary); color:var(--pfg); font-weight:700; font-size:12px; padding:2px 10px; border-radius:999px; }
+    button, select { font-family:inherit; font-size:12.5px; font-weight:600; border-radius:8px; padding:7px 12px; border:1px solid var(--border); background:var(--bg); color:var(--fg); cursor:pointer; transition:border-color 0.15s, background 0.15s; }
+    button:hover:not(:disabled) { border-color:var(--primary); }
+    button:disabled { opacity:0.4; cursor:default; }
+    .btn-primary { background:var(--primary); color:var(--pfg); border-color:var(--primary); }
+    .sc-btn.active { background:rgba(56,189,248,0.18); border-color:var(--primary); color:#7dd3fc; }
+    .dots { display:flex; gap:6px; margin-top:10px; }
+    .dot { height:7px; flex:1; border-radius:999px; border:none; padding:0; background:var(--border); cursor:pointer; }
+    .dot.done { background:rgba(56,189,248,0.45); }
+    .dot.active { background:var(--primary); }
+    .split { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media (max-width:980px) { .split { grid-template-columns:1fr; } }
+    .head2 { display:flex; justify-content:space-between; align-items:center; gap:8px; padding-bottom:10px; border-bottom:1px solid var(--border); margin-bottom:10px; flex-wrap:wrap; }
+    .badge { padding:3px 9px; border-radius:6px; font-size:12px; font-weight:700; color:#fff; }
+    .badge-ppsfp { background:#0284c7; }
+    .badge-pfsp { background:#7c3aed; }
+    .phase-lbl { font-family:ui-monospace,monospace; font-size:11.5px; font-weight:700; color:var(--primary); background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.28); padding:2px 8px; border-radius:6px; }
+    .phase-lbl.pfsp { color:#c084fc; background:rgba(168,85,247,0.12); border-color:rgba(168,85,247,0.3); }
+
+    /* 64-bit register strip */
+    .reg-box { background:var(--panel); border:1px solid var(--border); border-radius:9px; padding:9px 10px; margin-bottom:10px; }
+    .reg-title { display:flex; justify-content:space-between; align-items:center; font-size:11.5px; color:var(--muted); margin-bottom:6px; }
+    .bits { display:grid; gap:4px; }
+    .bits-ppsfp { grid-template-columns:repeat(6,1fr); }
+    .bits-pfsp { grid-template-columns:repeat(10,1fr); }
+    .bit-cell { background:var(--bg); border:1px solid var(--border); border-radius:6px; padding:4px 2px; text-align:center; font-family:ui-monospace,monospace; transition:all 0.25s; }
+    .bit-idx { font-size:9.5px; color:var(--muted); line-height:1.1; }
+    .bit-name { font-size:9.5px; color:#cbd5e1; font-weight:700; line-height:1.2; margin:1px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .bit-val { font-size:12.5px; font-weight:800; line-height:1.2; }
+    .bit-cell.good-lane { border-color:var(--gold); background:rgba(245,158,11,0.12); }
+    .bit-cell.good-lane .bit-val { color:#fbbf24; }
+    .bit-cell.active-lane { border-color:var(--primary); background:rgba(56,189,248,0.12); }
+    .bit-cell.active-lane .bit-val { color:#38bdf8; }
+    .bit-cell.det-lane { border-color:var(--orange); background:rgba(249,115,22,0.22); box-shadow:0 0 10px rgba(249,115,22,0.35); }
+    .bit-cell.det-lane .bit-val { color:#fb923c; }
+    .bit-cell.dropped-lane { border-color:rgba(16,185,129,0.5); background:rgba(16,185,129,0.12); opacity:0.85; }
+    .bit-cell.dropped-lane .bit-val { color:#34d399; }
+    .bit-cell.masked-lane { border-color:#ef4444; background:rgba(239,68,68,0.14); }
+    .bit-cell.masked-lane .bit-val { color:#f87171; }
+    .bit-cell.idle-lane { opacity:0.35; }
+
+    .svgbox { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:6px; overflow-x:auto; }
+    svg { width:100%; height:auto; min-width:440px; display:block; user-select:none; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:10px 0; }
+    .stat { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:8px 10px; font-size:12px; }
+    .stat-k { color:var(--muted); font-size:11px; }
+    .stat-v { font-family:ui-monospace,monospace; font-weight:700; margin-top:2px; font-size:12.5px; }
+    .narr { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:11px; font-size:12.5px; min-height:84px; }
+    .legend { display:flex; flex-wrap:wrap; gap:14px; font-size:12px; color:var(--muted); }
+    .legend span { display:inline-flex; align-items:center; gap:6px; }
+    .sw { width:11px; height:11px; border-radius:3px; display:inline-block; }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; min-width:620px; }
+    th, td { padding:9px 10px; text-align:left; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-weight:700; }
+
+    @keyframes dashFwd { to { stroke-dashoffset:-24; } }
+    @keyframes pulseNode { 0%,100% { filter:drop-shadow(0 0 0 rgba(249,115,22,0)); } 50% { filter:drop-shadow(0 0 8px rgba(249,115,22,0.85)); } }
+    .anim-fwd { stroke-dasharray:7 5; animation:dashFwd 0.7s linear infinite; }
+    .pulse-det { animation:pulseNode 1.2s ease-in-out infinite; }
+    .wire { fill:none; stroke-linecap:round; stroke-linejoin:round; transition:stroke 0.25s, opacity 0.25s; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header -->
+    <div class="card row">
+      <div>
+        <div class="grp">
+          <span class="tag">FaTA-G · 64-Bit Fault Simulation</span>
+          <h1>PPSFP vs. PFSP — Live 64-Bit Register &amp; Circuit Animation</h1>
+        </div>
+        <p class="sub">
+          Compare <strong>PPSFP</strong> (<code>src/fault_sim.cpp</code>: <strong>64 patterns × 1 fault</strong>, event-driven)
+          against <strong>PFSP</strong> (<code>src/fault_sim_pfs.cpp</code>: <strong>1 pattern × 63 faults</strong>, full sweep)
+          on <code>mini.bench</code> (<code>G1=AND(A,B)</code>, <code>G2=NOT(B)</code>, <code>Y=OR(G1,G2)</code>).
+        </p>
+      </div>
+      <div class="grp">
+        <button data-sc="batch" class="sc-btn active">1. Multi-Vector Batch (PPSFP Shines)</button>
+        <button data-sc="single" class="sc-btn">2. Single PODEM Vector (PFSP Shines)</button>
+      </div>
+    </div>
+
+    <!-- Playback Controls -->
+    <div class="card">
+      <div class="row">
+        <div class="grp">
+          <button id="btnReset">⏮ Reset</button>
+          <button id="btnPrev">◀ Prev</button>
+          <button id="btnPlay" class="btn-primary">▶ Play Both</button>
+          <button id="btnNext">Next ▶</button>
+        </div>
+        <div class="grp">
+          <label style="font-size:12px;color:var(--muted)">Speed
+            <select id="speedSel">
+              <option value="3200">0.75× Slow</option>
+              <option value="2200" selected>1× Normal</option>
+              <option value="1200">1.75× Fast</option>
+            </select>
+          </label>
+          <span id="stepCounter" style="font-family:ui-monospace,monospace;font-size:12.5px;font-weight:700;padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:var(--bg)">Step 1 / 6</span>
+        </div>
+      </div>
+      <div id="stepDots" class="dots"></div>
+    </div>
+
+    <!-- Side-by-Side Split -->
+    <div class="split">
+      <!-- LEFT: PPSFP -->
+      <div class="card">
+        <div class="head2">
+          <div class="grp">
+            <span class="badge badge-ppsfp">PPSFP (64-BIT PARALLEL-PATTERN)</span>
+            <span id="pPhase" class="phase-lbl">LOAD BATCH</span>
+          </div>
+          <span style="font-size:12px;color:var(--muted)"><code>uint64_t</code> = <strong>64 patterns × 1 fault</strong></span>
+        </div>
+
+        <div class="reg-box">
+          <div class="reg-title">
+            <span id="pRegLabel"><strong>64-Bit Word Packing:</strong> each bit = 1 input vector (lanes 0..63)</span>
+            <span id="pStamp" style="font-family:ui-monospace,monospace;color:#7dd3fc">cur_stamp_ = 0</span>
+          </div>
+          <div id="pBits" class="bits bits-ppsfp"></div>
+        </div>
+
+        <div class="svgbox"><svg id="svgP" viewBox="0 0 540 250"></svg></div>
+
+        <div class="stats">
+          <div class="stat"><div class="stat-k">Target Fault &amp; Act Mask</div><div id="pMask" class="stat-v">—</div></div>
+          <div class="stat"><div class="stat-k">Gates Evaluated</div><div id="pGates" class="stat-v">0</div></div>
+          <div class="stat"><div class="stat-k">Detected Mask / Total</div><div id="pDet" class="stat-v">0 / 8</div></div>
+        </div>
+        <div id="pNarr" class="narr"></div>
+      </div>
+
+      <!-- RIGHT: PFSP -->
+      <div class="card">
+        <div class="head2">
+          <div class="grp">
+            <span class="badge badge-pfsp">PFSP (64-BIT PARALLEL-FAULT)</span>
+            <span id="fPhase" class="phase-lbl pfsp">BUILD BATCH</span>
+          </div>
+          <span style="font-size:12px;color:var(--muted)"><code>uint64_t</code> = <strong>1 good + 63 faults</strong></span>
+        </div>
+
+        <div class="reg-box">
+          <div class="reg-title">
+            <span id="fRegLabel"><strong>64-Bit Word Packing:</strong> bit 0 = Good, bits 1..63 = 63 faults</span>
+            <span id="fVec" style="font-family:ui-monospace,monospace;color:#c084fc">Pattern: —</span>
+          </div>
+          <div id="fBits" class="bits bits-pfsp"></div>
+        </div>
+
+        <div class="svgbox"><svg id="svgF" viewBox="0 0 540 250"></svg></div>
+
+        <div class="stats">
+          <div class="stat"><div class="stat-k">Active Lanes (of 63)</div><div id="fLanes" class="stat-v">8 / 63</div></div>
+          <div class="stat"><div class="stat-k">Gates Evaluated</div><div id="fGates" class="stat-v">0</div></div>
+          <div class="stat"><div class="stat-k">Detected Lanes / Total</div><div id="fDet" class="stat-v">0 / 8</div></div>
+        </div>
+        <div id="fNarr" class="narr"></div>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="card row" style="padding:10px 16px">
+      <div class="legend">
+        <span><i class="sw" style="background:#f59e0b"></i> Good-Machine Lane (bit 0 in PFSP)</span>
+        <span><i class="sw" style="background:#38bdf8"></i> Active Pattern / Good Word</span>
+        <span><i class="sw" style="background:#f97316"></i> Discrepancy Propagating / Detected (<code>good ^ faulty</code>)</span>
+        <span><i class="sw" style="background:#10b981"></i> Dropped Fault (already detected)</span>
+        <span><i class="sw" style="background:#ef4444"></i> Fault Site / Masked (Redundant)</span>
+        <span><i class="sw" style="background:#334155"></i> Skipped Gate (event-driven PPSFP)</span>
+      </div>
+      <span style="font-size:11.5px;color:var(--muted)">Keys: <code>Space</code> Play/Pause · <code>←</code>/<code>→</code> Step</span>
+    </div>
+
+    <!-- Comparison Table -->
+    <div class="card" style="overflow-x:auto">
+      <h2 style="margin:0 0 10px;font-size:15px">Architectural Comparison in FaTA-G</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th>PPSFP (<code>src/fault_sim.cpp</code>)</th>
+            <th>PFSP (<code>src/fault_sim_pfs.cpp</code>)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>64-bit word meaning</strong></td>
+            <td>64 independent test vectors (<code>v0..v63</code>) evaluated on <strong>1 fault</strong></td>
+            <td>Bit 0 = good machine; bits <code>1..63</code> = <strong>63 faults</strong> on <strong>1 vector</strong></td>
+          </tr>
+          <tr>
+            <td><strong>Fault injection</strong></td>
+            <td><code>eval_gate_override_pin</code> (branch) or stamp <code>fault_words_[u]</code> (stem)</td>
+            <td>Bitwise mask on every site: <code>(val &amp; ~sa0_mask) | sa1_mask</code></td>
+          </tr>
+          <tr>
+            <td><strong>Propagation</strong></td>
+            <td><strong>Event-driven</strong> via <code>level_buckets_</code> + O(1) <code>net_stamp_</code> (skips untouched gates &amp; unactivated faults)</td>
+            <td><strong>Compiled full-circuit sweep</strong> in topological order (reusable dirty-cleared masks)</td>
+          </tr>
+          <tr>
+            <td><strong>Detection check</strong></td>
+            <td><code>(new_val ^ good_words_[po]) &amp; valid_mask</code> → <code>__builtin_ctzll</code></td>
+            <td><code>(output_word ^ broadcast(bit0)) &amp; ~1ULL</code> → <code>__builtin_ctzll</code></td>
+          </tr>
+          <tr>
+            <td><strong>Best workload</strong></td>
+            <td><strong>Multi-vector runs:</strong> random ATPG, <code>--mode faultsim</code>, reverse compaction</td>
+            <td><strong>Single-vector runs:</strong> checking 1 fresh PODEM vector against 63+ remaining faults</td>
+          </tr>
+          <tr>
+            <td><strong>Accuracy / Coverage</strong></td>
+            <td colspan="2"><strong>100% bit-for-bit identical</strong> on all ISCAS'85 circuits (verified in <code>tests/test_fault_sim_pfs.cpp</code>)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  // Helper to build the mini.bench schematic SVG for either PPSFP or PFSP
+  // Circuit: INPUT(A), INPUT(B), OUTPUT(Y), G1=AND(A,B), G2=NOT(B), Y=OR(G1,G2)
+  function renderCircuit(svgEl, cfg) {
+    svgEl.innerHTML = "";
+    const add = (tag, attrs, parent = svgEl) => {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      parent.appendChild(el);
+      return el;
+    };
+
+    // Level background bands
+    const bands = [
+      { x: 10, w: 86, lbl: "L0 (PIs)" },
+      { x: 148, w: 132, lbl: "L1 (Gates)" },
+      { x: 318, w: 112, lbl: "L2 (Gate)" },
+      { x: 452, w: 78, lbl: "PO" },
+    ];
+    for (const b of bands) {
+      add("rect", { x: b.x, y: 12, width: b.w, height: 226, rx: 8, fill: "rgba(30,41,59,0.22)", stroke: "rgba(51,65,85,0.4)", "stroke-dasharray": "4 4" });
+      const t = add("text", { x: b.x + b.w / 2, y: 27, "text-anchor": "middle", fill: "#64748b", "font-size": 10, "font-weight": 700, "font-family": "ui-monospace,monospace" });
+      t.textContent = b.lbl;
+    }
+
+    const wireColor = (state) => {
+      if (state === "diff") return "#f97316";
+      if (state === "good") return "#38bdf8";
+      if (state === "fault") return "#ef4444";
+      if (state === "masked") return "#ef4444";
+      if (state === "skip") return "#334155";
+      return "#64748b";
+    };
+
+    const drawWire = (d, state, anim, labelObj) => {
+      const c = wireColor(state);
+      const w = (state === "diff" || state === "fault") ? 3.4 : (state === "skip" ? 1.8 : 2.3);
+      add("path", {
+        d,
+        class: "wire" + (anim ? " anim-fwd" : ""),
+        stroke: c,
+        "stroke-width": w,
+        opacity: state === "skip" ? 0.45 : 1,
+      });
+      if (labelObj && labelObj.text) {
+        const bg = labelObj.bg || "#0f172a";
+        const tc = labelObj.color || "#e2e8f0";
+        const pw = Math.max(40, labelObj.text.length * 6.3 + 10);
+        add("rect", {
+          x: labelObj.x - pw / 2, y: labelObj.y - 10, width: pw, height: 18, rx: 5,
+          fill: bg, stroke: c, "stroke-width": 1.1,
+        });
+        const t = add("text", {
+          x: labelObj.x, y: labelObj.y + 3, "text-anchor": "middle",
+          fill: tc, "font-size": 9.8, "font-weight": 700, "font-family": "ui-monospace,monospace",
+        });
+        t.textContent = labelObj.text;
+      }
+    };
+
+    const ws = cfg.wires || {};
+    const wl = cfg.wireLabels || {};
+
+    // Wires:
+    // A -> G1[0]
+    drawWire("M 84 72 L 176 72", ws.A, cfg.anim && cfg.anim.A, wl.A ? { x: 128, y: 56, ...wl.A } : null);
+    // B stem -> junction (122, 168)
+    drawWire("M 84 168 L 122 168", ws.B, cfg.anim && cfg.anim.B, wl.B ? { x: 103, y: 150, ...wl.B } : null);
+    // B->G1 branch: (122,168) -> (122,94) -> (176,94)
+    drawWire("M 122 168 L 122 94 L 176 94", ws.BG1, cfg.anim && cfg.anim.BG1, wl.BG1 ? { x: 148, y: 112, ...wl.BG1 } : null);
+    // B->G2 branch: (122,168) -> (176,168)
+    drawWire("M 122 168 L 176 168", ws.BG2, cfg.anim && cfg.anim.BG2, wl.BG2 ? { x: 148, y: 187, ...wl.BG2 } : null);
+    // Junction dot on B
+    add("circle", { cx: 122, cy: 168, r: 4, fill: wireColor(ws.B || "idle") });
+    // G1 -> Y[0]
+    drawWire("M 254 83 L 292 83 L 292 114 L 336 114", ws.G1, cfg.anim && cfg.anim.G1, wl.G1 ? { x: 292, y: 67, ...wl.G1 } : null);
+    // G2 -> Y[1]
+    drawWire("M 254 168 L 292 168 L 292 138 L 336 138", ws.G2, cfg.anim && cfg.anim.G2, wl.G2 ? { x: 292, y: 188, ...wl.G2 } : null);
+    // Y -> PO
+    drawWire("M 414 126 L 464 126", ws.Y, cfg.anim && cfg.anim.Y, wl.Y ? { x: 439, y: 108, ...wl.Y } : null);
+
+    // Draw PI / PO pills
+    const drawPort = (x, y, name, val, isPo, state) => {
+      const stroke = state === "diff" ? "#f97316" : (state === "fault" ? "#ef4444" : (isPo ? "#10b981" : "#38bdf8"));
+      const fill = state === "diff" ? "rgba(249,115,22,0.2)" : (isPo ? "#0b2922" : "#0b243b");
+      const g = add("g", { class: state === "diff" && isPo ? "pulse-det" : "" });
+      add("rect", { x, y, width: 64, height: 32, rx: 7, fill, stroke, "stroke-width": 2 }, g);
+      const t1 = add("text", { x: x + 32, y: y + 13, "text-anchor": "middle", fill: "#f8fafc", "font-size": 11, "font-weight": 800, "font-family": "ui-monospace,monospace" }, g);
+      t1.textContent = name;
+      const t2 = add("text", { x: x + 32, y: y + 26, "text-anchor": "middle", fill: stroke, "font-size": 9.5, "font-weight": 700, "font-family": "ui-monospace,monospace" }, g);
+      t2.textContent = val || "";
+    };
+
+    const nv = cfg.nodeVals || {};
+    drawPort(20, 56, "PI A", nv.A, false, ws.A);
+    drawPort(20, 152, "PI B", nv.B, false, ws.B);
+    drawPort(464, 110, "PO Y", nv.Y, true, ws.Y);
+
+    // Draw Gates
+    const drawGate = (x, y, name, type, state, subtext, badgeText) => {
+      const isSkip = state === "skip";
+      const isDiff = state === "diff";
+      const isActive = state === "good" || state === "eval";
+      const isMasked = state === "masked";
+      const stroke = isDiff ? "#f97316" : (isMasked ? "#ef4444" : (isActive ? "#38bdf8" : (isSkip ? "#334155" : "#475569")));
+      const fill = isDiff ? "rgba(249,115,22,0.16)" : (isMasked ? "rgba(239,68,68,0.14)" : (isSkip ? "#0b1120" : "#152238"));
+      const g = add("g", { opacity: isSkip ? 0.5 : 1 });
+      add("rect", { x, y, width: 78, height: 46, rx: 9, fill, stroke, "stroke-width": isDiff || isMasked ? 2.4 : 1.8 }, g);
+      const t1 = add("text", { x: x + 39, y: y + 17, "text-anchor": "middle", fill: isSkip ? "#64748b" : "#93c5fd", "font-size": 10, "font-weight": 800, "font-family": "ui-monospace,monospace" }, g);
+      t1.textContent = `${name} · ${type}`;
+      const t2 = add("text", { x: x + 39, y: y + 34, "text-anchor": "middle", fill: isDiff ? "#fb923c" : (isMasked ? "#f87171" : "#e2e8f0"), "font-size": 10, "font-weight": 700, "font-family": "ui-monospace,monospace" }, g);
+      t2.textContent = subtext || "";
+
+      if (badgeText) {
+        const bw = Math.max(58, badgeText.length * 5.8 + 10);
+        const bc = isSkip ? "#334155" : (isMasked ? "#ef4444" : (isDiff ? "#f97316" : "#0284c7"));
+        add("rect", { x: x + 39 - bw / 2, y: y - 13, width: bw, height: 15, rx: 4, fill: bc }, g);
+        const tb = add("text", { x: x + 39, y: y - 2, "text-anchor": "middle", fill: "#fff", "font-size": 8.8, "font-weight": 800, "font-family": "ui-monospace,monospace" }, g);
+        tb.textContent = badgeText;
+      }
+    };
+
+    const gs = cfg.gates || {};
+    drawGate(176, 60, "G1", "AND", gs.G1?.state, gs.G1?.val, gs.G1?.badge);
+    drawGate(176, 145, "G2", "NOT", gs.G2?.state, gs.G2?.val, gs.G2?.badge);
+    drawGate(336, 103, "Y", "OR", gs.Y?.state, gs.Y?.val, gs.Y?.badge);
+
+    // Optional fault injection marker
+    if (cfg.faultPin) {
+      const fp = cfg.faultPin;
+      const bw = Math.max(54, fp.text.length * 6 + 10);
+      add("rect", { x: fp.x - bw / 2, y: fp.y - 10, width: bw, height: 18, rx: 5, fill: "#ef4444", stroke: "#fecaca", "stroke-width": 1.2 });
+      const tf = add("text", { x: fp.x, y: fp.y + 3, "text-anchor": "middle", fill: "#fff", "font-size": 9.5, "font-weight": 800, "font-family": "ui-monospace,monospace" });
+      tf.textContent = fp.text;
+    }
+  }
+
+  function renderBits(container, items) {
+    container.innerHTML = items.map((it) => `
+      <div class="bit-cell ${it.cls || ""}">
+        <div class="bit-idx">${it.idx}</div>
+        <div class="bit-name">${it.name}</div>
+        <div class="bit-val">${it.val}</div>
+      </div>
+    `).join("");
+  }
+
+  // Scenarios
+  const SCENARIOS = {
+    batch: {
+      steps: [
+        // Step 1
+        {
+          ppsfp: {
+            phase: "1. LOAD 64-VEC GOOD BATCH",
+            stamp: "cur_stamp_ = 0",
+            regLabel: "<strong>PPSFP Word (A, B):</strong> 4 vectors packed into bits 0..3 (up to 64!)",
+            bits: [
+              { idx: "bit 0", name: "v0 (00)", val: "Y=1", cls: "active-lane" },
+              { idx: "bit 1", name: "v1 (01)", val: "Y=0", cls: "active-lane" },
+              { idx: "bit 2", name: "v2 (10)", val: "Y=1", cls: "active-lane" },
+              { idx: "bit 3", name: "v3 (11)", val: "Y=1", cls: "active-lane" },
+              { idx: "bit 4..62", name: "v4..v62", val: "…", cls: "idle-lane" },
+              { idx: "bit 63", name: "v63", val: "…", cls: "idle-lane" },
+            ],
+            mask: "good_words_ computed",
+            gatesCount: "3 (1 good pass)",
+            det: "0 / 8",
+            circuit: {
+              wires: { A: "good", B: "good", BG1: "good", BG2: "good", G1: "good", G2: "good", Y: "good" },
+              anim: { A: 1, B: 1, BG1: 1, BG2: 1, G1: 1, G2: 1, Y: 1 },
+              nodeVals: { A: "1100", B: "1010", Y: "1101" },
+              gates: {
+                G1: { state: "eval", val: "1000", badge: "good_words_" },
+                G2: { state: "eval", val: "0101", badge: "good_words_" },
+                Y:  { state: "eval", val: "1101", badge: "good_words_" },
+              },
+            },
+            narr: "<strong>Good-Machine Parallel Pass:</strong> <code>load_good_batch()</code> transposes all 4 vectors (<code>00,01,10,11</code>; up to 64!) into bit lanes and evaluates <code>simulate_64()</code> <em>once</em>: <code>A=1100</code>, <code>B=1010</code>, <code>G1=1000</code>, <code>G2=0101</code>, <code>Y=1101</code>.",
+          },
+          pfsp: {
+            phase: "1. PACK 63 FAULT MASKS",
+            vec: "Pattern v0 = (0, 0)",
+            regLabel: "<strong>PFSP Word:</strong> bit 0 = Good, bits 1..8 = all 8 collapsed faults (up to 63!)",
+            bits: [
+              { idx: "b0", name: "GOOD", val: "0/0", cls: "good-lane" },
+              { idx: "b1", name: "f0 A/0", val: "SA0", cls: "active-lane" },
+              { idx: "b2", name: "f1 A/1", val: "SA1", cls: "active-lane" },
+              { idx: "b3", name: "f2 B/0", val: "SA0", cls: "active-lane" },
+              { idx: "b4", name: "f3 B/1", val: "SA1", cls: "active-lane" },
+              { idx: "b5", name: "f5 BG1/1", val: "SA1", cls: "active-lane" },
+              { idx: "b6", name: "f7 BG2/1", val: "SA1", cls: "active-lane" },
+              { idx: "b7", name: "f9 G1/1", val: "SA1", cls: "active-lane" },
+              { idx: "b8", name: "f12 Y/0", val: "SA0", cls: "active-lane" },
+              { idx: "b9..63", name: "free", val: "—", cls: "idle-lane" },
+            ],
+            lanes: "8 / 63",
+            gatesCount: "0",
+            det: "0 / 8",
+            circuit: {
+              wires: { A: "good", B: "good", BG1: "idle", BG2: "idle", G1: "idle", G2: "idle", Y: "idle" },
+              nodeVals: { A: "000000010", B: "000001000", Y: "—" },
+              gates: {
+                G1: { state: "idle", val: "waiting" },
+                G2: { state: "idle", val: "waiting" },
+                Y:  { state: "idle", val: "waiting" },
+              },
+              faultPin: { x: 96, y: 120, text: "pi_sa0/1 masks" },
+            },
+            narr: "<strong>Build Fault Batch (<code>v0 = 00</code>):</strong> <code>load_fault_batch()</code> assigns 1 bit per active fault (lanes <code>1..8</code>) and keeps <strong>bit 0</strong> clean for the good circuit. Pattern <code>v0=(0,0)</code> is broadcast across all 64 bits and PI masks inject <code>f1(A/1)</code> &amp; <code>f3(B/1)</code>.",
+          },
+        },
+
+        // Step 2
+        {
+          ppsfp: {
+            phase: "2. STEM FAULT f0 (A SA0)",
+            stamp: "cur_stamp_ = 1",
+            regLabel: "<strong>f0: A SA0</strong> — <code>act_mask = (1100 ^ 0000) = 1100</code> (v2, v3 activated)",
+            bits: [
+              { idx: "bit 0", name: "v0 (00)", val: "0", cls: "idle-lane" },
+              { idx: "bit 1", name: "v1 (01)", val: "0", cls: "idle-lane" },
+              { idx: "bit 2", name: "v2 (10)", val: "act", cls: "active-lane" },
+              { idx: "bit 3", name: "v3 (11)", val: "DET!", cls: "det-lane" },
+              { idx: "bit 4..62", name: "v4..v62", val: "…", cls: "idle-lane" },
+              { idx: "bit 63", name: "v63", val: "…", cls: "idle-lane" },
+            ],
+            mask: "f0: act=1100",
+            gatesCount: "3 + 2 = 5 (G2 SKIPPED!)",
+            det: "1000 → v3 (1/8)",
+            circuit: {
+              wires: { A: "fault", B: "skip", BG1: "good", BG2: "skip", G1: "diff", G2: "skip", Y: "diff" },
+              anim: { A: 1, G1: 1, Y: 1 },
+              nodeVals: { A: "0000*", B: "1010", Y: "0101*" },
+              gates: {
+                G1: { state: "diff", val: "0000 ≠ 1000", badge: "L1 EVENT" },
+                G2: { state: "skip", val: "0101", badge: "SKIPPED" },
+                Y:  { state: "diff", val: "0101 ≠ 1101", badge: "L2 DETECT!" },
+              },
+              faultPin: { x: 128, y: 52, text: "A SA0 (0000)" },
+            },
+            narr: "<strong>Event-Driven Propagation (<code>f0: A SA0</code>):</strong> Stamps <code>A=0000</code>, queues <em>only</em> <code>G1</code> (<code>G2</code> is completely <strong>SKIPPED</strong>!). <code>G1</code> flips on lane 3 (<code>diff=1000</code>) → queues <code>Y</code> → <code>Y</code> flips on lane 3 → <code>detected_mask = 1000</code> (<strong>v3</strong> detected, fault dropped!).",
+          },
+          pfsp: {
+            phase: "2. SWEEP PATTERN v0 (00)",
+            vec: "Pattern v0 = (0, 0)",
+            regLabel: "<strong>Y output word on v0:</strong> bit 0 = 1; lanes 4, 6, 8 differ (0 ≠ 1) → 3 faults detected!",
+            bits: [
+              { idx: "b0", name: "GOOD", val: "1", cls: "good-lane" },
+              { idx: "b1", name: "f0 A/0", val: "1", cls: "active-lane" },
+              { idx: "b2", name: "f1 A/1", val: "1", cls: "active-lane" },
+              { idx: "b3", name: "f2 B/0", val: "1", cls: "active-lane" },
+              { idx: "b4", name: "f3 B/1", val: "0!", cls: "det-lane" },
+              { idx: "b5", name: "f5 BG1/1", val: "1", cls: "active-lane" },
+              { idx: "b6", name: "f7 BG2/1", val: "0!", cls: "det-lane" },
+              { idx: "b7", name: "f9 G1/1", val: "1", cls: "active-lane" },
+              { idx: "b8", name: "f12 Y/0", val: "0!", cls: "det-lane" },
+              { idx: "b9..63", name: "free", val: "—", cls: "idle-lane" },
+            ],
+            lanes: "8 → 5 active",
+            gatesCount: "3 (G1, G2, Y)",
+            det: "f3, f7, f12 (3/8)",
+            circuit: {
+              wires: { A: "good", B: "diff", BG1: "good", BG2: "diff", G1: "diff", G2: "diff", Y: "diff" },
+              anim: { A: 1, B: 1, BG1: 1, BG2: 1, G1: 1, G2: 1, Y: 1 },
+              nodeVals: { A: "good=0", B: "good=0", Y: "good=1" },
+              gates: {
+                G1: { state: "eval", val: "L7=1 (f9)", badge: "branch+stem" },
+                G2: { state: "diff", val: "L4,L6=0", badge: "branch_sa1" },
+                Y:  { state: "diff", val: "L4,L6,L8=0", badge: "3 DETECTED" },
+              },
+              faultPin: { x: 148, y: 190, text: "branch_sa1 (f7)" },
+            },
+            narr: "<strong>Full Sweep on <code>v0=(0,0)</code>:</strong> Evaluates all 3 gates across 9 lanes simultaneously. <code>evaluate_output()</code> XORs <code>Y</code> with broadcast bit 0 (<code>1</code>): <strong>lanes 4 (<code>f3:B/1</code>), 6 (<code>f7:B→G2/1</code>), and 8 (<code>f12:Y/0</code>)</strong> detect on <code>v0</code> and are dropped!",
+          },
+        },
+
+        // Step 3
+        {
+          ppsfp: {
+            phase: "3. BRANCH FAULT f5 (B→G1 SA1)",
+            stamp: "cur_stamp_ = 2",
+            regLabel: "<strong>f5: B→G1 SA1</strong> — activated on v0,v2 (<code>0101</code>), flips G1 on v2, MASKED at Y!",
+            bits: [
+              { idx: "bit 0", name: "v0 (00)", val: "act", cls: "active-lane" },
+              { idx: "bit 1", name: "v1 (01)", val: "0", cls: "idle-lane" },
+              { idx: "bit 2", name: "v2 (10)", val: "MASK", cls: "masked-lane" },
+              { idx: "bit 3", name: "v3 (11)", val: "0", cls: "idle-lane" },
+              { idx: "bit 4..62", name: "v4..v62", val: "…", cls: "idle-lane" },
+              { idx: "bit 63", name: "v63", val: "…", cls: "idle-lane" },
+            ],
+            mask: "f5: G1 diff=0100",
+            gatesCount: "5 + 2 = 7 (G2 SKIPPED!)",
+            det: "0000 (Redundant!)",
+            circuit: {
+              wires: { A: "good", B: "good", BG1: "fault", BG2: "skip", G1: "diff", G2: "skip", Y: "masked" },
+              anim: { BG1: 1, G1: 1 },
+              nodeVals: { A: "1100", B: "1010", Y: "1101 = good" },
+              gates: {
+                G1: { state: "diff", val: "1100 ≠ 1000", badge: "override_pin" },
+                G2: { state: "skip", val: "0101", badge: "SKIPPED" },
+                Y:  { state: "masked", val: "1101 == 1101", badge: "MASKED!" },
+              },
+              faultPin: { x: 146, y: 112, text: "B→G1 SA1" },
+            },
+            narr: "<strong>Branch Fault Case 2 (<code>f5: B→G1 SA1</code>):</strong> <code>eval_gate_override_pin(G1, pin=1, ~0ULL)</code> changes <code>G1</code> on v2 (<code>1100≠1000</code>), but at <code>Y = OR(G1, G2)</code>, <code>G2=0101</code> already has bit 2 = <code>1</code>! So <code>Y=1101 == good</code> → <code>detected_mask = 0</code> (masked on all 4 vectors!).",
+          },
+          pfsp: {
+            phase: "3. SWEEP PATTERN v1 (01)",
+            vec: "Pattern v1 = (0, 1)",
+            regLabel: "<strong>v1=(0,1):</strong> Only 5 active faults left (f3, f7, f12 dropped) → 3 more detected!",
+            bits: [
+              { idx: "b0", name: "GOOD", val: "0", cls: "good-lane" },
+              { idx: "b1", name: "f0 A/0", val: "0", cls: "active-lane" },
+              { idx: "b2", name: "f1 A/1", val: "1!", cls: "det-lane" },
+              { idx: "b3", name: "f2 B/0", val: "1!", cls: "det-lane" },
+              { idx: "b4", name: "f3 B/1", val: "✓v0", cls: "dropped-lane" },
+              { idx: "b5", name: "f5 BG1/1", val: "0", cls: "active-lane" },
+              { idx: "b6", name: "f7 BG2/1", val: "✓v0", cls: "dropped-lane" },
+              { idx: "b7", name: "f9 G1/1", val: "1!", cls: "det-lane" },
+              { idx: "b8", name: "f12 Y/0", val: "✓v0", cls: "dropped-lane" },
+              { idx: "b9..63", name: "free", val: "—", cls: "idle-lane" },
+            ],
+            lanes: "5 → 2 active",
+            gatesCount: "3 + 3 = 6",
+            det: "f1, f2, f9 (6/8)",
+            circuit: {
+              wires: { A: "diff", B: "diff", BG1: "good", BG2: "diff", G1: "diff", G2: "diff", Y: "diff" },
+              anim: { A: 1, B: 1, BG2: 1, G1: 1, G2: 1, Y: 1 },
+              nodeVals: { A: "good=0", B: "good=1", Y: "good=0" },
+              gates: {
+                G1: { state: "diff", val: "L2,L7=1", badge: "f1 & f9" },
+                G2: { state: "diff", val: "L3=1", badge: "f2 (B/0)" },
+                Y:  { state: "diff", val: "L2,L3,L7=1", badge: "3 DETECTED" },
+              },
+            },
+            narr: "<strong>Full Sweep on <code>v1=(0,1)</code>:</strong> Dirty-mask reset clears only the 8 touched entries and repacks the 5 remaining faults. Good <code>Y=0</code>; <code>f1(A/1)</code>, <code>f2(B/0)</code>, and <code>f9(G1/1)</code> all produce <code>Y=1</code> → dropped! Only 2 faults remain (<code>f0</code>, <code>f5</code>).",
+          },
+        },
+
+        // Step 4
+        {
+          ppsfp: {
+            phase: "4. FAST PO STEM f12 (Y SA0)",
+            stamp: "cur_stamp_ = 3",
+            regLabel: "<strong>f12: Y SA0</strong> — PO stem detected immediately with 0 gate evaluations!",
+            bits: [
+              { idx: "bit 0", name: "v0 (00)", val: "DET!", cls: "det-lane" },
+              { idx: "bit 1", name: "v1 (01)", val: "0", cls: "idle-lane" },
+              { idx: "bit 2", name: "v2 (10)", val: "DET!", cls: "det-lane" },
+              { idx: "bit 3", name: "v3 (11)", val: "DET!", cls: "det-lane" },
+              { idx: "bit 4..62", name: "v4..v62", val: "…", cls: "idle-lane" },
+              { idx: "bit 63", name: "v63", val: "…", cls: "idle-lane" },
+            ],
+            mask: "f12: act=1101",
+            gatesCount: "7 + 0 = 7 (0 GATES!)",
+            det: "ctzll(1101)=v0 (2/8)",
+            circuit: {
+              wires: { A: "skip", B: "skip", BG1: "skip", BG2: "skip", G1: "skip", G2: "skip", Y: "diff" },
+              anim: { Y: 1 },
+              nodeVals: { A: "1100", B: "1010", Y: "0000*" },
+              gates: {
+                G1: { state: "skip", val: "1000", badge: "SKIPPED" },
+                G2: { state: "skip", val: "0101", badge: "SKIPPED" },
+                Y:  { state: "skip", val: "1101", badge: "SKIPPED" },
+              },
+              faultPin: { x: 438, y: 106, text: "Y SA0 (PO!)" },
+            },
+            narr: "<strong>Zero-Gate PO Detection (<code>f12: Y SA0</code>):</strong> <code>Y</code> is already a PO with 0 fanout gates! <code>act_mask = (1101 ^ 0000) = 1101</code> directly sets <code>detected_mask = 1101</code> — <strong>0 gates evaluated</strong>. <code>__builtin_ctzll(1101) = 0</code> records <code>v0</code> (or <code>v0,v2,v3</code> with <code>--no-drop</code>).",
+          },
+          pfsp: {
+            phase: "4. SWEEP PATTERN v2 (10)",
+            vec: "Pattern v2 = (1, 0)",
+            regLabel: "<strong>v2=(1,0):</strong> Only 2 faults left (61 of 63 lanes idle) → 0 new detections",
+            bits: [
+              { idx: "b0", name: "GOOD", val: "1", cls: "good-lane" },
+              { idx: "b1", name: "f0 A/0", val: "1", cls: "active-lane" },
+              { idx: "b2", name: "f1 A/1", val: "✓v1", cls: "dropped-lane" },
+              { idx: "b3", name: "f2 B/0", val: "✓v1", cls: "dropped-lane" },
+              { idx: "b4", name: "f3 B/1", val: "✓v0", cls: "dropped-lane" },
+              { idx: "b5", name: "f5 BG1/1", val: "1", cls: "masked-lane" },
+              { idx: "b6", name: "f7 BG2/1", val: "✓v0", cls: "dropped-lane" },
+              { idx: "b7", name: "f9 G1/1", val: "✓v1", cls: "dropped-lane" },
+              { idx: "b8", name: "f12 Y/0", val: "✓v0", cls: "dropped-lane" },
+              { idx: "b9..63", name: "idle", val: "—", cls: "idle-lane" },
+            ],
+            lanes: "2 / 63 active",
+            gatesCount: "6 + 3 = 9",
+            det: "0 new (6/8)",
+            circuit: {
+              wires: { A: "good", B: "good", BG1: "fault", BG2: "good", G1: "diff", G2: "good", Y: "masked" },
+              anim: { A: 1, B: 1, BG1: 1, BG2: 1, G1: 1, G2: 1, Y: 1 },
+              nodeVals: { A: "good=1", B: "good=0", Y: "good=1" },
+              gates: {
+                G1: { state: "diff", val: "L5=1≠0", badge: "f5 active" },
+                G2: { state: "eval", val: "all 1", badge: "masks G1!" },
+                Y:  { state: "masked", val: "all 1", badge: "0 DETECTED" },
+              },
+            },
+            narr: "<strong>Full Sweep on <code>v2=(1,0)</code>:</strong> Even with only 2 faults remaining, PFSP still sweeps all 3 gates. <code>f5(B→G1/1)</code> flips <code>G1</code> to <code>1</code>, but <code>G2=1</code> masks it at <code>Y</code>. Result: <code>detected_lanes = 0</code>.",
+          },
+        },
+
+        // Step 5
+        {
+          ppsfp: {
+            phase: "5. ALL 8 FAULTS FINISHED",
+            stamp: "cur_stamp_ = 8",
+            regLabel: "<strong>All 64 patterns done in 1 batch!</strong> 7/8 detected, f5 redundant (0 backtracks in PODEM)",
+            bits: [
+              { idx: "bit 0", name: "v0 (00)", val: "f3,f7,f12", cls: "dropped-lane" },
+              { idx: "bit 1", name: "v1 (01)", val: "f1,f2,f9", cls: "dropped-lane" },
+              { idx: "bit 2", name: "v2 (10)", val: "(subsumed)", cls: "idle-lane" },
+              { idx: "bit 3", name: "v3 (11)", val: "f0", cls: "dropped-lane" },
+              { idx: "bit 4..62", name: "v4..v62", val: "same pass", cls: "active-lane" },
+              { idx: "bit 63", name: "v63", val: "same pass", cls: "active-lane" },
+            ],
+            mask: "Done (1 batch)",
+            gatesCount: "13 total (for 64 vecs!)",
+            det: "7 / 8 (87.50%)",
+            circuit: {
+              wires: { A: "good", B: "good", BG1: "masked", BG2: "good", G1: "good", G2: "good", Y: "good" },
+              nodeVals: { A: "1100", B: "1010", Y: "1101" },
+              gates: {
+                G1: { state: "eval", val: "Done", badge: "PPSFP ✓" },
+                G2: { state: "eval", val: "Done", badge: "PPSFP ✓" },
+                Y:  { state: "eval", val: "7/8 Det", badge: "100% Match" },
+              },
+            },
+            narr: "<strong>PPSFP Wins on Many Vectors:</strong> All 4 vectors (and up to 64 vectors!) finished in <strong>one single batch</strong> with only 13 event-driven gate evaluations total. For 64 random vectors, PPSFP stays at ~13 gate evals, whereas PFSP must run 64 separate pattern sweeps!",
+          },
+          pfsp: {
+            phase: "5. SWEEP PATTERN v3 (11) → DONE",
+            vec: "Pattern v3 = (1, 1)",
+            regLabel: "<strong>v3=(1,1):</strong> f0 (A/0) detected! Exact same 7/8 detections &amp; vectors as PPSFP.",
+            bits: [
+              { idx: "b0", name: "GOOD", val: "1", cls: "good-lane" },
+              { idx: "b1", name: "f0 A/0", val: "0!", cls: "det-lane" },
+              { idx: "b2", name: "f1 A/1", val: "✓v1", cls: "dropped-lane" },
+              { idx: "b3", name: "f2 B/0", val: "✓v1", cls: "dropped-lane" },
+              { idx: "b4", name: "f3 B/1", val: "✓v0", cls: "dropped-lane" },
+              { idx: "b5", name: "f5 BG1/1", val: "1", cls: "masked-lane" },
+              { idx: "b6", name: "f7 BG2/1", val: "✓v0", cls: "dropped-lane" },
+              { idx: "b7", name: "f9 G1/1", val: "✓v1", cls: "dropped-lane" },
+              { idx: "b8", name: "f12 Y/0", val: "✓v0", cls: "dropped-lane" },
+              { idx: "b9..63", name: "idle", val: "—", cls: "idle-lane" },
+            ],
+            lanes: "1 / 63 left (f5)",
+            gatesCount: "9 + 3 = 12 (for 4 vecs)",
+            det: "7 / 8 (87.50%)",
+            circuit: {
+              wires: { A: "diff", B: "good", BG1: "good", BG2: "good", G1: "diff", G2: "good", Y: "diff" },
+              anim: { A: 1, G1: 1, Y: 1 },
+              nodeVals: { A: "good=1", B: "good=1", Y: "good=1" },
+              gates: {
+                G1: { state: "diff", val: "L1=0≠1", badge: "f0 active" },
+                G2: { state: "eval", val: "all 0", badge: "non-ctrl" },
+                Y:  { state: "diff", val: "L1=0≠1", badge: "f0 DETECT!" },
+              },
+            },
+            narr: "<strong>Sweep on <code>v3=(1,1)</code> Completes:</strong> Lane 1 (<code>f0:A/0</code>) produces <code>Y=0 ≠ 1</code> and drops. Final results match PPSFP <strong>100% identically</strong> (<code>7/8</code> detected, <code>f5</code> undetected). On 64 vectors PFSP would take up to <code>64×</code> sweeps; on <em>1</em> vector it shines!",
+          },
+        },
+      ],
+    },
+
+    single: {
+      steps: [
+        // Step 1
+        {
+          ppsfp: {
+            phase: "1. SINGLE PODEM VECTOR (11)",
+            stamp: "cur_stamp_ = 0",
+            regLabel: "<strong>PPSFP Word:</strong> ONLY bit 0 is used! Bits 1..63 are completely empty (1/64 utilization)",
+            bits: [
+              { idx: "bit 0", name: "PODEM v", val: "11", cls: "active-lane" },
+              { idx: "bit 1", name: "unused", val: "—", cls: "idle-lane" },
+              { idx: "bit 2", name: "unused", val: "—", cls: "idle-lane" },
+              { idx: "bit 3", name: "unused", val: "—", cls: "idle-lane" },
+              { idx: "bit 4..62", name: "unused", val: "—", cls: "idle-lane" },
+              { idx: "bit 63", name: "unused", val: "—", cls: "idle-lane" },
+            ],
+            mask: "valid_mask = 0x1",
+            gatesCount: "3 (good pass)",
+            det: "0 / 63",
+            circuit: {
+              wires: { A: "good", B: "good", BG1: "good", BG2: "good", G1: "good", G2: "good", Y: "good" },
+              anim: { A: 1, B: 1, BG1: 1, BG2: 1, G1: 1, G2: 1, Y: 1 },
+              nodeVals: { A: "1", B: "1", Y: "1" },
+              gates: {
+                G1: { state: "eval", val: "1", badge: "1-bit lane" },
+                G2: { state: "eval", val: "0", badge: "1-bit lane" },
+                Y:  { state: "eval", val: "1", badge: "1-bit lane" },
+              },
+            },
+            narr: "<strong>PODEM Collateral Drop (1 Vector × 63 Remaining Faults):</strong> PODEM just generated 1 vector <code>(1,1)</code>. PPSFP sets <code>valid_mask = 0b1</code> — only <strong>1 of 64 lanes</strong> does work, and PPSFP must loop <strong>63 separate times</strong> (once per remaining fault).",
+          },
+          pfsp: {
+            phase: "1. PACK ALL 63 FAULTS AT ONCE",
+            vec: "PODEM Vector = (1, 1)",
+            regLabel: "<strong>PFSP Word:</strong> bit 0 = Good, bits 1..63 = ALL 63 remaining faults packed in ONE word!",
+            bits: [
+              { idx: "b0", name: "GOOD", val: "1,1", cls: "good-lane" },
+              { idx: "b1", name: "f0 A/0", val: "SA0", cls: "active-lane" },
+              { idx: "b2", name: "f1 A/1", val: "SA1", cls: "active-lane" },
+              { idx: "b3", name: "f2 B/0", val: "SA0", cls: "active-lane" },
+              { idx: "b4", name: "f3 B/1", val: "SA1", cls: "active-lane" },
+              { idx: "b5", name: "f5 BG1/1", val: "SA1", cls: "active-lane" },
+              { idx: "b6", name: "f7 BG2/1", val: "SA1", cls: "active-lane" },
+              { idx: "b7", name: "f9 G1/1", val: "SA1", cls: "active-lane" },
+              { idx: "b8", name: "f12 Y/0", val: "SA0", cls: "active-lane" },
+              { idx: "b9..63", name: "55 more!", val: "FULL", cls: "active-lane" },
+            ],
+            lanes: "63 / 63 (100% full!)",
+            gatesCount: "0",
+            det: "0 / 63",
+            circuit: {
+              wires: { A: "good", B: "good", BG1: "idle", BG2: "idle", G1: "idle", G2: "idle", Y: "idle" },
+              nodeVals: { A: "1..01", B: "1..11", Y: "—" },
+              gates: {
+                G1: { state: "idle", val: "ready" },
+                G2: { state: "idle", val: "ready" },
+                Y:  { state: "idle", val: "ready" },
+              },
+            },
+            narr: "<strong>PFSP's Sweet Spot (100% Lane Utilization!):</strong> With <code>simulate_subset({vec}, remaining)</code>, PFSP packs <strong>all 63 remaining faults</strong> into lanes <code>1..63</code> of a single <code>uint64_t</code> — zero wasted bits!",
+          },
+        },
+
+        // Step 2
+        {
+          ppsfp: {
+            phase: "2. SERIAL LOOP OVER 63 FAULTS",
+            stamp: "cur_stamp_ = 1..63",
+            regLabel: "<strong>PPSFP loops fault-by-fault:</strong> fast 1-XOR skip on unactivated faults, 1-bit propagation on active ones",
+            bits: [
+              { idx: "bit 0", name: "PODEM v", val: "DET!", cls: "det-lane" },
+              { idx: "bit 1", name: "unused", val: "—", cls: "idle-lane" },
+              { idx: "bit 2", name: "unused", val: "—", cls: "idle-lane" },
+              { idx: "bit 3", name: "unused", val: "—", cls: "idle-lane" },
+              { idx: "bit 4..62", name: "unused", val: "—", cls: "idle-lane" },
+              { idx: "bit 63", name: "unused", val: "—", cls: "idle-lane" },
+            ],
+            mask: "63 calls to propagate_fault",
+            gatesCount: "~3 + 2×(#activated)",
+            det: "f0, f12 + collaterals",
+            circuit: {
+              wires: { A: "fault", B: "skip", BG1: "good", BG2: "skip", G1: "diff", G2: "skip", Y: "diff" },
+              anim: { A: 1, G1: 1, Y: 1 },
+              nodeVals: { A: "0*", B: "1", Y: "0*" },
+              gates: {
+                G1: { state: "diff", val: "0 ≠ 1", badge: "1 fault/call" },
+                G2: { state: "skip", val: "0", badge: "SKIPPED" },
+                Y:  { state: "diff", val: "0 ≠ 1", badge: "repeat ×63" },
+              },
+            },
+            narr: "<strong>63 Separate Calls:</strong> PPSFP still benefits from skipping non-activated faults in 1 XOR and event-driven pruning, but it cannot parallelize across faults — every activated fault runs its own propagation using just 1 bit of a 64-bit register.",
+          },
+          pfsp: {
+            phase: "2. ONE CIRCUIT PASS TESTS ALL 63!",
+            vec: "PODEM Vector = (1, 1)",
+            regLabel: "<strong>ONE pass done!</strong> All 63 faults evaluated simultaneously in 3 bitwise gate instructions!",
+            bits: [
+              { idx: "b0", name: "GOOD", val: "1", cls: "good-lane" },
+              { idx: "b1", name: "f0 A/0", val: "0!", cls: "det-lane" },
+              { idx: "b2", name: "f1 A/1", val: "1", cls: "active-lane" },
+              { idx: "b3", name: "f2 B/0", val: "1", cls: "active-lane" },
+              { idx: "b4", name: "f3 B/1", val: "1", cls: "active-lane" },
+              { idx: "b5", name: "f5 BG1/1", val: "1", cls: "active-lane" },
+              { idx: "b6", name: "f7 BG2/1", val: "1", cls: "active-lane" },
+              { idx: "b7", name: "f9 G1/1", val: "1", cls: "active-lane" },
+              { idx: "b8", name: "f12 Y/0", val: "0!", cls: "det-lane" },
+              { idx: "b9..63", name: "collaterals", val: "DET!", cls: "det-lane" },
+            ],
+            lanes: "63 tested in 1 pass!",
+            gatesCount: "3 TOTAL!",
+            det: "All collateral dropped!",
+            circuit: {
+              wires: { A: "diff", B: "good", BG1: "good", BG2: "good", G1: "diff", G2: "good", Y: "diff" },
+              anim: { A: 1, B: 1, BG1: 1, BG2: 1, G1: 1, G2: 1, Y: 1 },
+              nodeVals: { A: "good=1", B: "good=1", Y: "good=1" },
+              gates: {
+                G1: { state: "diff", val: "63 faults!", badge: "1 AND op" },
+                G2: { state: "eval", val: "63 faults!", badge: "1 NOT op" },
+                Y:  { state: "diff", val: "63 faults!", badge: "1 OR op" },
+              },
+            },
+            narr: "<strong>PFSP Wins on Single Vectors:</strong> One single 3-gate sweep evaluates <strong>all 63 faults at once</strong>! <code>evaluate_output()</code> extracts every detected fault lane in one loop via <code>__builtin_ctzll</code> and drops all collateral detections immediately.",
+          },
+        },
+      ],
+    },
+  };
+
+  let curSc = "batch";
+  let stepIdx = 0;
+  let timer = null;
+
+  const el = {
+    btnReset: document.getElementById("btnReset"),
+    btnPrev: document.getElementById("btnPrev"),
+    btnPlay: document.getElementById("btnPlay"),
+    btnNext: document.getElementById("btnNext"),
+    speedSel: document.getElementById("speedSel"),
+    stepCounter: document.getElementById("stepCounter"),
+    stepDots: document.getElementById("stepDots"),
+    pPhase: document.getElementById("pPhase"),
+    pStamp: document.getElementById("pStamp"),
+    pRegLabel: document.getElementById("pRegLabel"),
+    pBits: document.getElementById("pBits"),
+    svgP: document.getElementById("svgP"),
+    pMask: document.getElementById("pMask"),
+    pGates: document.getElementById("pGates"),
+    pDet: document.getElementById("pDet"),
+    pNarr: document.getElementById("pNarr"),
+    fPhase: document.getElementById("fPhase"),
+    fVec: document.getElementById("fVec"),
+    fRegLabel: document.getElementById("fRegLabel"),
+    fBits: document.getElementById("fBits"),
+    svgF: document.getElementById("svgF"),
+    fLanes: document.getElementById("fLanes"),
+    fGates: document.getElementById("fGates"),
+    fDet: document.getElementById("fDet"),
+    fNarr: document.getElementById("fNarr"),
+  };
+
+  function stopPlay() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+    el.btnPlay.textContent = "▶ Play Both";
+  }
+
+  function render() {
+    const steps = SCENARIOS[curSc].steps;
+    const s = steps[stepIdx];
+
+    el.stepCounter.textContent = `Step ${stepIdx + 1} / ${steps.length}`;
+    el.btnPrev.disabled = stepIdx === 0;
+    el.btnNext.disabled = stepIdx === steps.length - 1;
+
+    el.stepDots.innerHTML = steps.map((_, i) => {
+      const cls = i === stepIdx ? "active" : (i < stepIdx ? "done" : "");
+      return `<button class="dot ${cls}" data-step="${i}" title="Step ${i + 1}"></button>`;
+    }).join("");
+    el.stepDots.querySelectorAll(".dot").forEach((d) => {
+      d.addEventListener("click", () => {
+        stopPlay();
+        stepIdx = Number(d.dataset.step);
+        render();
+      });
+    });
+
+    // PPSFP panel
+    const p = s.ppsfp;
+    el.pPhase.textContent = p.phase;
+    el.pStamp.textContent = p.stamp;
+    el.pRegLabel.innerHTML = p.regLabel;
+    renderBits(el.pBits, p.bits);
+    renderCircuit(el.svgP, p.circuit);
+    el.pMask.textContent = p.mask;
+    el.pGates.textContent = p.gatesCount;
+    el.pDet.textContent = p.det;
+    el.pNarr.innerHTML = p.narr;
+
+    // PFSP panel
+    const f = s.pfsp;
+    el.fPhase.textContent = f.phase;
+    el.fVec.textContent = f.vec;
+    el.fRegLabel.innerHTML = f.regLabel;
+    renderBits(el.fBits, f.bits);
+    renderCircuit(el.svgF, f.circuit);
+    el.fLanes.textContent = f.lanes;
+    el.fGates.textContent = f.gatesCount;
+    el.fDet.textContent = f.det;
+    el.fNarr.innerHTML = f.narr;
+  }
+
+  function startPlay() {
+    stopPlay();
+    const steps = SCENARIOS[curSc].steps;
+    if (stepIdx >= steps.length - 1) {
+      stepIdx = 0;
+      render();
+    }
+    el.btnPlay.textContent = "⏸ Pause";
+    timer = setInterval(() => {
+      const len = SCENARIOS[curSc].steps.length;
+      if (stepIdx < len - 1) {
+        stepIdx++;
+        render();
+      } else {
+        stopPlay();
+      }
+    }, Number(el.speedSel.value));
+  }
+
+  el.btnReset.addEventListener("click", () => { stopPlay(); stepIdx = 0; render(); });
+  el.btnPrev.addEventListener("click", () => { stopPlay(); if (stepIdx > 0) { stepIdx--; render(); } });
+  el.btnNext.addEventListener("click", () => { stopPlay(); if (stepIdx < SCENARIOS[curSc].steps.length - 1) { stepIdx++; render(); } });
+  el.btnPlay.addEventListener("click", () => { if (timer) stopPlay(); else startPlay(); });
+  el.speedSel.addEventListener("change", () => { if (timer) startPlay(); });
+
+  document.querySelectorAll(".sc-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      stopPlay();
+      curSc = btn.dataset.sc;
+      stepIdx = 0;
+      document.querySelectorAll(".sc-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      render();
+    });
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "Space") { e.preventDefault(); if (timer) stopPlay(); else startPlay(); }
+    else if (e.code === "ArrowRight") { stopPlay(); if (stepIdx < SCENARIOS[curSc].steps.length - 1) { stepIdx++; render(); } }
+    else if (e.code === "ArrowLeft") { stopPlay(); if (stepIdx > 0) { stepIdx--; render(); } }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

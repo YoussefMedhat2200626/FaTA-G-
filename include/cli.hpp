@@ -20,6 +20,11 @@ enum class FillMode {
     ZERO
 };
 
+enum class FaultSimEngine {
+    PPSFP,
+    PFSP
+};
+
 struct CliOptions {
     std::string netlist_path;
     RunMode mode = RunMode::ATPG;
@@ -28,10 +33,13 @@ struct CliOptions {
     std::string json_path;
     CollapseMode collapse = CollapseMode::EQUIV;
     FillMode fill = FillMode::RANDOM;
+    FaultSimEngine fault_sim = FaultSimEngine::PPSFP;
     uint64_t seed = 1;
     int backtrack_limit = 1000;
     double time_limit = 60.0;
     bool no_drop = false;
+    std::string graph_json_path;
+    bool parse_only = false;
 };
 
 struct CliParseResult {
