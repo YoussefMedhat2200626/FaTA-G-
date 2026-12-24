@@ -33,7 +33,33 @@ set(FATAG_QT_SRCS
     qt/charts_widget.hpp
 )
 
-add_executable(fata-g-qt ${FATAG_ENGINE_SRCS} ${FATAG_QT_SRCS})
+if(MINGW)
+    option(FATAG_STATIC_CLI "Link MinGW runtime statically into fata-g CLI" ON)
+else()
+    option(FATAG_STATIC_CLI "Link MinGW runtime statically into fata-g CLI" OFF)
+endif()
+
+add_executable(fata-g ${FATAG_ENGINE_SRCS} src/main.cpp)
+
+target_include_directories(fata-g PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+if(MSVC)
+    target_compile_options(fata-g PRIVATE /W4)
+else()
+    target_compile_options(fata-g PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+
+if(MINGW AND FATAG_STATIC_CLI)
+    target_link_options(fata-g PRIVATE -static -static-libgcc -static-libstdc++)
+endif()
+
+if(WIN32)
+    add_executable(fata-g-qt WIN32 ${FATAG_ENGINE_SRCS} ${FATAG_QT_SRCS})
+else()
+    add_executable(fata-g-qt ${FATAG_ENGINE_SRCS} ${FATAG_QT_SRCS})
+endif()
 
 target_include_directories(fata-g-qt PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
@@ -45,8 +71,10 @@ target_compile_definitions(fata-g-qt PRIVATE
     FATAG_VEC_DIR="${CMAKE_CURRENT_SOURCE_DIR}/vectors"
 )
 
-target_compile_options(fata-g-qt PRIVATE
-    -Wall -Wextra -Wpedantic
-)
+if(MSVC)
+    target_compile_options(fata-g-qt PRIVATE /W4)
+else()
+    target_compile_options(fata-g-qt PRIVATE -Wall -Wextra -Wpedantic)
+endif()
 
 target_link_libraries(fata-g-qt PRIVATE Qt6::Widgets)

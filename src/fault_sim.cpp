@@ -3,6 +3,7 @@
 #include "simulator.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <limits>
 
 namespace fatag {
@@ -243,13 +244,13 @@ FaultSimResult FaultSimulator::simulate_all(const std::vector<std::vector<uint8_
                     res.num_detected++;
                 }
                 if (drop_faults) {
-                    int first_bit = __builtin_ctzll(det);
+                    int first_bit = std::countr_zero(det);
                     res.detecting_vectors[eval_idx].push_back(static_cast<int>(start) + first_bit);
                     continue; // dropped from active list
                 } else {
                     uint64_t m = det;
                     while (m != 0ULL) {
-                        int b = __builtin_ctzll(m);
+                        int b = std::countr_zero(m);
                         res.detecting_vectors[eval_idx].push_back(static_cast<int>(start) + b);
                         m &= (m - 1ULL);
                     }

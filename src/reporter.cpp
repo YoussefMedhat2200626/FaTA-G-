@@ -104,7 +104,11 @@ std::string format_percent_json_number(size_t num, size_t den) {
 std::string current_iso_timestamp() {
     std::time_t now = std::time(nullptr);
     std::tm tm_buf{};
+#ifdef _WIN32
+    localtime_s(&tm_buf, &now);
+#else
     localtime_r(&now, &tm_buf);
+#endif
     char buf[32];
     std::strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M", &tm_buf);
     return std::string(buf);

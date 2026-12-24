@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cstdint>
 #include <limits>
 #include <memory>
@@ -15,6 +16,9 @@
 #ifdef __EMSCRIPTEN__
 #include <chrono>
 #elif defined(_WIN32)
+#ifndef WIN32_LEAN_AND_MEAN
+#define WIN32_LEAN_AND_MEAN
+#endif
 #ifndef NOMINMAX
 #define NOMINMAX
 #endif
@@ -64,14 +68,7 @@ inline uint64_t sat_add(uint64_t a, uint64_t b) {
 
 inline int first_set_bit(uint64_t w) {
     if (w == 0ULL) return -1;
-#if defined(__GNUC__) || defined(__clang__)
-    return __builtin_ctzll(w);
-#else
-    for (int i = 0; i < 64; ++i) {
-        if ((w >> i) & uint64_t{1}) return i;
-    }
-    return -1;
-#endif
+    return std::countr_zero(w);
 }
 
 // ============================================================================

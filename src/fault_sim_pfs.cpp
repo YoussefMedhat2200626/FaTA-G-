@@ -1,6 +1,7 @@
 #include "fault_sim_pfs.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <stdexcept>
 
 namespace fatag {
@@ -273,7 +274,7 @@ FaultSimResult PfsFaultSimulator::simulate_subset(const std::vector<std::vector<
 
             uint64_t detected_lanes = evaluate_output(outputs_);
             while (detected_lanes != 0ULL) {
-                const int lane = __builtin_ctzll(detected_lanes);
+                const int lane = std::countr_zero(detected_lanes);
                 detected_lanes &= (detected_lanes - 1ULL);
 
                 const int evaluated_index = batch_.evaluated_index_by_lane[static_cast<size_t>(lane)];

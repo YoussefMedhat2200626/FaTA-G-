@@ -1315,7 +1315,9 @@ void MainWindow::discoverBenchmarks() {
         QDir::currentPath() + QStringLiteral("/benchmarks/iscas85"),
         QCoreApplication::applicationDirPath() + QStringLiteral("/benchmarks/iscas85"),
         QCoreApplication::applicationDirPath() + QStringLiteral("/../../benchmarks/iscas85"),
+#ifdef FATAG_BENCH_DIR
         QStringLiteral(FATAG_BENCH_DIR)
+#endif
     };
 
     QString foundDir;
@@ -1381,13 +1383,19 @@ void MainWindow::onOpenBenchFile() {
 
 void MainWindow::onOpenVectorFile() {
     QString startDir;
+    QStringList candidates = {
+        QDir::currentPath() + QStringLiteral("/vectors"),
+        QCoreApplication::applicationDirPath() + QStringLiteral("/vectors"),
+        QCoreApplication::applicationDirPath() + QStringLiteral("/../../vectors"),
 #ifdef FATAG_VEC_DIR
-    if (QDir(QStringLiteral(FATAG_VEC_DIR)).exists()) {
-        startDir = QStringLiteral(FATAG_VEC_DIR);
-    }
+        QStringLiteral(FATAG_VEC_DIR)
 #endif
-    if (startDir.isEmpty() && QDir(QStringLiteral("vectors")).exists()) {
-        startDir = QStringLiteral("vectors");
+    };
+    for (const auto& dirPath : candidates) {
+        if (QDir(dirPath).exists()) {
+            startDir = QDir(dirPath).absolutePath();
+            break;
+        }
     }
     QString path = QFileDialog::getOpenFileName(
         this, QStringLiteral("Open Vector File"), startDir,
